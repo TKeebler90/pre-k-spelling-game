@@ -595,7 +595,15 @@
 
   /* ---------- picture style: emoji or real photos ---------- */
   var STYLE_KEY = "prek-spelling-picture-style";
-  var PHOTO_CACHE_KEY = "prek-spelling-photo-cache-v3";
+  var PHOTO_CACHE_KEY = "prek-spelling-photo-cache-v4";
+  /* Drop every older photo cache: v3 and earlier could hold a statue photo
+     for KID, picked before the statue/artwork filters below existed. */
+  try {
+    ["prek-spelling-photo-cache", "prek-spelling-photo-cache-v2",
+     "prek-spelling-photo-cache-v3"].forEach(function(k){
+      window.localStorage.removeItem(k);
+    });
+  } catch(e) {}
   var pictureStyle = "emoji";
   try { if (window.localStorage.getItem(STYLE_KEY) === "photo") pictureStyle = "photo"; } catch(e) {}
   var photoCache = {};
@@ -624,24 +632,24 @@
     CAR:"car road driving", CAP:"baseball cap", RAT:"rat animal",
     PEN:"ballpoint pen", BAG:"shopping bag", PAN:"frying pan", JAR:"glass jar",
     LOG:"wood log", PEA:"peas pod", ICE:"ice cubes",
-    EYE:"human eye close", EAR:"human ear", ARM:"arm muscle", LEG:"child legs jumping",
-    LIP:"smiling lips", WEB:"spider web dew", VAN:"camper van", JET:"jet airplane sky",
-    TEA:"cup of tea", AXE:"axe tool wood", SAW:"hand saw tool", BOW:"hair bow ribbon",
+    EYE:"human eye close", EAR:"human ear", ARM:"flexing arm bicep", LEG:"legs jeans shoes",
+    LIP:"mouth lips smile", WEB:"spider web dew", VAN:"camper van", JET:"jet airplane sky",
+    TEA:"cup of tea", AXE:"axe tool wood", SAW:"hand saw tool", BOW:"ribbon bow gift",
     TIE:"necktie suit", CAN:"tin can", MUG:"coffee mug", TUB:"bathtub bathroom",
     PIN:"push pin board", SKI:"skis snow equipment", SEA:"sea ocean waves",
-    FOG:"foggy morning field", MOM:"mother and child", DAD:"father and child", BOY:"young boy smiling",
-    MAN:"smiling man", KID:"child playing", ONE:"digit one", TWO:"digit two",
+    FOG:"foggy morning field", MOM:"mother child smiling", DAD:"father daughter", BOY:"boys school uniform",
+    MAN:"man smiling outdoors", KID:"happy children playing", ONE:"digit one", TWO:"digit two",
     SIX:"digit six", TEN:"digit ten", NET:"soccer net goal", 
     FAN:"hand fan folding", PAW:"dog paw print", HAY:"hay bales field", FLY:"housefly insect",
-    SKY:"blue sky clouds", ELF:"christmas elf", DOT:"red dot circle", CUP:"plastic cup drinking",
+    SKY:"blue sky clouds", ELF:"christmas elf costume person", DOT:"red dot circle", CUP:"plastic cup drinking",
     CAB:"taxi cab street", HAM:"sliced ham plate", FRY:"french fries", GUM:"bubblegum chewing gum",
     BUN:"hamburger bun", JAM:"strawberry jam jar toast", 
-    CUB:"bear cub", PUP:"puppy dog", TOE:"baby toes foot", ROD:"fishing rod",
+    CUB:"bear cub", PUP:"puppy dog", TOE:"toes foot", ROD:"fishing rod",
     COD:"cod fish", ABC:"wooden alphabet blocks", ZOO:"zoo entrance sign animals", DOE:"doe deer",
-    EWE:"ewe sheep lamb", TAG:"price tag clothing", COP:"police officer uniform",
+    EWE:"ewe sheep lamb", TAG:"price tag clothing", COP:"police officer",
     FIN:"fish fin", JAY:"blue jay bird", SAX:"saxophone instrument", 
     IVY:"ivy leaves wall", FIR:"fir tree forest",
-    MEN:"two men smiling", VET:"veterinarian dog examination", WIG:"wig mannequin head", OAK:"oak tree",
+    MEN:"two men smiling", VET:"veterinarian cat", WIG:"person colorful wig smiling", OAK:"oak tree",
     MOP:"mop bucket cleaning", LID:"pot lid kitchen", 
     FISH:"tropical fish aquarium", DUCK:"duck swimming water", BEAR:"brown bear", STAR:"star night sky",
     BIRD:"colorful bird", BALL:"soccer ball", LAMB:"lamb sheep", PONY:"pony horse",
@@ -653,26 +661,32 @@
     HILL:"green hill countryside", CARD:"playing cards", KITE:"kite flying sky",
     YOYO:"yo-yo toy", FLAG:"colorful flag waving", SIGN:"street sign", 
     TENT:"camping tent outdoors", CITY:"city skyline buildings", TOWN:"small town street", ROAD:"country road",
-    DOLL:"doll toy dress", RING:"gold ring jewelry", COAT:"winter coat",
-    VEST:"vest clothing", SOCK:"colorful socks", BOOT:"rain boots puddle", MITT:"mittens gloves winter",
+    DOLL:"doll toy dress", RING:"gold ring jewelry", COAT:"woman winter coat",
+    VEST:"vest clothing", SOCK:"colorful socks", SHOE:"running shoe sneaker", BOOT:"rain boots puddle", MITT:"mittens snow hands",
     WAND:"magic wand stars", HOOK:"fishing hook", NEST:"bird nest eggs", 
-    WALL:"brick wall", HAND:"child hand waving", FACE:"smiling child face", NOSE:"child nose face",
-    EYES:"eyes close up", WING:"bird wing feathers", SLED:"sled snow winter", BIKE:"bicycle bike",
+    WALL:"brick wall", HAND:"child waving", FACE:"smiling girl face", NOSE:"human nose",
+    EYES:"woman eyes close-up", WING:"bird wing feathers", SLED:"sled snow winter", BIKE:"bicycle bike",
     TAXI:"yellow taxi cab", SHIP:"large ship ocean", CART:"shopping cart store", KING:"king crown costume",
-    CHEF:"chef cooking kitchen", WAVE:"ocean wave crashing", SOAP:"soap bubbles hands",
+    CHEF:"chef kitchen", WAVE:"ocean wave crashing", SOAP:"soap bubbles hands",
     COMB:"hair comb", LOCK:"padlock lock key", FOUR:"digit four", FIVE:"digit five",
     NINE:"digit nine", ZERO:"digit zero", BULB:"light bulb glowing", PLUG:"electric plug socket",
-    COIN:"gold coins stack", GIFT:"gift box present", SOFA:"sofa couch living room", BABY:"baby smiling",
-    GIRL:"young girl smiling", DINO:"dinosaur model", SOUP:"bowl of soup", 
+    COIN:"gold coins stack", GIFT:"gift box present", SOFA:"sofa couch living room", BABY:"baby clothes smiling",
+    GIRL:"girl school uniform smiling", DINO:"dinosaur model", SOUP:"bowl of soup", 
     BOWL:"ceramic bowl", VASE:"flower vase", SINK:"kitchen sink faucet",
-    BATH:"bathtub bathroom", FORK:"fork utensil", CRIB:"baby crib", GOWN:"party dress gown",
-    MASK:"carnival mask face", FOOT:"baby foot toes", SHOP:"shop store front", ROPE:"coiled rope",
+    BATH:"bathtub bathroom", FORK:"fork utensil", CRIB:"baby crib", GOWN:"woman red dress party",
+    MASK:"person wearing carnival mask", FOOT:"feet beach sand", SHOP:"shop store front", ROPE:"coiled rope",
     SEED:"seeds planting hands", PARK:"park grass trees path", SAND:"sand beach texture", WOOD:"wood planks grain",
     LAKE:"lake mountains reflection"
   };
 
-  /* Titles with these words are diagrams, artwork, or not kid-appropriate. */
-  var PHOTO_BANNED = /\b(diagram|logo|icon|drawing|illustration|cartoon|clipart|sketch|poster|chart|graph|coat of arms|emblem|screenshot|book cover|album cover|watercolor|engraving|lithograph|nude|naked|erotic|sexy|bikini|lingerie|corpse|slaughter|blood|gore|dissection|anatomy|microscopic|satellite|memorial|shooting|funeral|grave|cemetery|surgery|disease|virus|bacteria|copulating|mating|google art|stamp|dead|skeleton|soldier|soldiers|military|weapon|gun|rifle|protest|hospital|figurine|figurines|carving|taxidermy|hunting)\b/i;
+  /* Child-safety photo filter. Real, clothed people are welcome clues;
+     statues, sculpture, paintings and other artwork, dolls/mannequins,
+     and anything nude or suggestive are not — for every word, no
+     exceptions. A statue can hide behind an innocent title ("Child
+     playing with a goose" is a Louvre marble), so the description is
+     checked too, and when in doubt the word keeps its emoji. */
+  var PHOTO_BANNED = /\b(diagram|logo|icon|drawing|illustration|cartoon|clipart|sketch|poster|chart|graph|coat of arms|emblem|screenshot|book cover|album cover|watercolor|engraving|lithograph|etching|woodcut|prints?|self-portrait|geograph|nude|nudes|naked|erotic|sexy|sexual\w*|fetish|bikini|lingerie|shirtless|topless|underwear|swimsuit|swimwear|bathing|diaper|corpse|slaughter|blood|gore|dissection|anatomy|muscles?|microscopic|satellite|memorial|shooting|funeral|grave|cemetery|surgery|disease|virus|bacteria|copulating|mating|google art|stamp|dead|skeleton|soldiers?|military|weapon|gun|rifle|swords?|longsword|fetters|photomodel|protest|hospital|figurines?|carving|taxidermy|hunting|statues?|statuettes?|sculptures?|sculpted|sculptor|marble|bronze|paintings?|artwork|artworks|museum|museo|musée|figures?|dolls?|mannequins?|puppets?|cherubs?|putti|effigy|monuments?|mural|fresco|mosaic|waxwork|fountain|bust|medallion|tintype|daguerreotype|lacma|npg|dpla|nara|diabo|devil)\b/i;
+  var PHOTO_DESC_BANNED = /\b(statues?|statuettes?|sculptures?|sculpted|nude|nudes|naked|marble|bronze|paintings?|artwork|figurines?|dolls?|mannequins?|cherubs?|effigy|mural|fresco|mosaic|watercolor|engraving|lithograph|etching|woodcut|shirtless|topless|underwear|swimsuit|swimwear|lingerie|bikini|diaper|puppets?|waxwork|monuments?|memorial|bathing|after a bath|museum|museu|musée|louvre|gallery|exhibition|ancient|hellenistic|antiquity|tintype|daguerreotype|sexual\w*|fetish|fetters|photomodel)\b/i;
 
   /* Credit metadata is contributor-authored: parse it in an inert document
      (no scripts or handlers ever run) and keep only the text. */
@@ -691,7 +705,7 @@
     var url = "https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*" +
       "&generator=search&gsrnamespace=6&gsrlimit=24" +
       "&prop=imageinfo&iiprop=url%7Cmime%7Csize%7Cextmetadata&iiurlwidth=800" +
-      "&iiextmetadatafilter=Artist%7CLicenseShortName" +
+      "&iiextmetadatafilter=Artist%7CLicenseShortName%7CImageDescription" +
       "&gsrsearch=" + encodeURIComponent(query);
     function attempt(triesLeft){
       var opts = {}, timer = null;
@@ -735,13 +749,19 @@
       .replace(/\.[a-z0-9]+$/i, "").replace(/_/g, " ");
     var lower = title.toLowerCase();
     if (PHOTO_BANNED.test(lower)) return null;
+    /* Museum accession codes in titles ("MET 213749") mark artwork scans. */
+    if (/\bMET\b/.test(page.title || "")) return null;
+    var meta0 = info.extmetadata || {};
+    var desc = meta0.ImageDescription
+      ? stripHTML(meta0.ImageDescription.value).toLowerCase() : "";
+    if (PHOTO_DESC_BANNED.test(desc)) return null;
+    /* Museum clothing on a mannequin is described as a costume ensemble;
+       only KING/ELF may show a (clothed) person in costume. */
+    if (["KING", "ELF"].indexOf(word) === -1 && /\bcostumes?\b/.test(desc)) return null;
     if (word !== "MAP" && /\bmaps?\b/.test(lower)) return null;
-    if (word !== "DINO" && /\bpaintings?\b/.test(lower)) return null;
     if (word !== "FLAG" && /\bflag of\b/.test(lower)) return null;
     if (word !== "SIGN" && /\bsigns?\b/.test(lower)) return null;
-    if (["KING", "DINO"].indexOf(word) === -1 && /\b(statue|sculpture)\b/.test(lower)) return null;
-    if (word !== "DINO" && /\b(museum|museo|musée)\b/.test(lower)) return null;
-    if (["YOYO", "DOLL"].indexOf(word) === -1 && /\b(toy|plush|stuffed)\b/.test(lower)) return null;
+    if (word !== "YOYO" && /\b(toy|plush|stuffed)\b/.test(lower)) return null;
     if (["KING", "ELF"].indexOf(word) === -1 && /\bcostume\b/.test(lower)) return null;
     if (word !== "DINO" && /\bmodel\b/.test(lower)) return null;
 
