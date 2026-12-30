@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Pre-K Spelling Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#dff2ff; --dot:rgba(255,255,255,.65);
+    --card:#ffffff; --card-soft:#f2f9ff;
+    --ink:#21304d; --ink-soft:#5a6b8c;
+    --coral:#ff6b6b; --coral-dark:#e04f4f;
+    --teal:#12b5a5; --teal-dark:#0b9484;
+    --purple:#7c5cff; --purple-dark:#6243e0;
+    --sunny:#ffc93c; --sunny-dark:#eda90c;
+    --pink:#ff8fab;
+    --slot:#eef4fb; --slot-border:#c9d9ec;
+    --shadow:rgba(33,48,77,.16);
+    --track:#e3edf8;
+    --good:#2fbf71;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#141b3d; --dot:rgba(255,255,255,.10);
+      --card:#232b52; --card-soft:#2a3360;
+      --ink:#f4f7ff; --ink-soft:#b9c4e8;
+      --slot:#1a2145; --slot-border:#44508a;
+      --shadow:rgba(0,0,0,.4);
+      --track:#333d6e;
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Nunito",system-ui,sans-serif;
+    background:var(--bg);
+    background-image:radial-gradient(var(--dot) 3px, transparent 3.5px);
+    background-size:34px 34px;
+    color:var(--ink);
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit;}
+  button:focus-visible{outline:4px solid var(--purple); outline-offset:2px;}
+  .wrap{max-width:600px;margin:0 auto;padding:18px 18px 40px;}
+  @media (min-width:900px){ .wrap{max-width:760px;padding-top:30px;} }
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;}
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--card);border-radius:999px;padding:10px 18px 10px 14px;
+    font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:22px;line-height:1;
+    box-shadow:0 4px 0 var(--shadow);
+    min-height:48px;
+  }
+  .pill svg{width:26px;height:26px;flex:none;}
+  .pill small{font-family:"Nunito",sans-serif;font-size:13px;font-weight:800;color:var(--ink-soft);letter-spacing:.02em;}
+  .badges-btn{
+    display:inline-flex;align-items:center;gap:9px;
+    background:var(--purple);color:#fff;border-radius:999px;
+    padding:12px 20px;font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:19px;line-height:1;
+    box-shadow:0 5px 0 var(--purple-dark);min-height:48px;
+    transition:transform .12s ease;
+  }
+  .badges-btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--purple-dark);}
+  .badges-btn svg{width:24px;height:24px;flex:none;}
+  .badges-btn .count{background:rgba(255,255,255,.28);border-radius:999px;padding:3px 10px;font-size:15px;}
+
+  h1.greeting{
+    font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;
+    font-size:clamp(40px,10vw,58px);line-height:1.05;margin:14px 0 4px;text-align:center;
+  }
+  h1.greeting .wave{display:inline-block;animation:wave 2.4s ease-in-out infinite;transform-origin:70% 80%;}
+  @keyframes wave{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(18deg)}25%{transform:rotate(-8deg)}40%{transform:rotate(14deg)}}
+  .subtitle{text-align:center;font-size:19px;font-weight:800;color:var(--ink-soft);margin:0 0 24px;}
+
+  /* ---------- next badge progress ---------- */
+  .next-badge{
+    background:var(--card);border-radius:24px;padding:16px 20px 18px;margin-bottom:22px;
+    box-shadow:0 5px 0 var(--shadow);
+    display:flex;align-items:center;gap:16px;
+  }
+  .next-badge .nb-icon{font-size:44px;line-height:1;flex:none;}
+  .next-badge .nb-body{flex:1;min-width:0;}
+  .next-badge .nb-label{font-size:13px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);}
+  .next-badge .nb-name{font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:23px;line-height:1.15;}
+  .next-badge .nb-count{font-weight:900;color:var(--ink-soft);font-size:15px;white-space:nowrap;}
+  .bar{display:block;height:16px;border-radius:999px;background:var(--track);overflow:hidden;margin-top:9px;}
+  .bar > *{display:block;
+    height:100%;border-radius:999px;width:0%;
+    background:repeating-linear-gradient(45deg,var(--sunny) 0 14px,#ffd35c 14px 28px);
+    transition:width .7s cubic-bezier(.34,1.4,.64,1);
+  }
+
+  /* ---------- section cards ---------- */
+  .sections{display:grid;gap:20px;}
+  @media (min-width:640px){ .sections{grid-template-columns:1fr 1fr;} }
+  .section-card{
+    text-align:left;width:100%;background:var(--card);border-radius:30px;
+    padding:24px 24px 22px;box-shadow:0 7px 0 var(--shadow);
+    transition:transform .15s ease;position:relative;overflow:hidden;
+  }
+  .section-card:active{transform:scale(.98);}
+  .section-card .big-num{
+    font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:74px;line-height:.95;color:#fff;
+    width:96px;height:96px;border-radius:28px;display:flex;align-items:center;justify-content:center;
+    margin-bottom:14px;transform:rotate(-4deg);
+  }
+  .section-card.three .big-num{background:var(--coral);box-shadow:0 6px 0 var(--coral-dark);}
+  .section-card.four .big-num{background:var(--teal);box-shadow:0 6px 0 var(--teal-dark);}
+  .section-card h2{font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:32px;margin:0;line-height:1.1;}
+  .section-card .example{display:flex;gap:6px;margin:12px 0 4px;}
+  .mini-tile{
+    width:40px;height:46px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+    font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:24px;color:#fff;
+    box-shadow:0 4px 0 rgba(0,0,0,.18);
+  }
+  .section-card .meta{display:flex;align-items:center;gap:8px;font-weight:900;color:var(--ink-soft);margin-top:14px;font-size:16px;}
+  .section-card .meta svg{width:20px;height:20px;}
+  .section-card .bar{margin-top:8px;}
+  .section-card.three .bar > *{background:repeating-linear-gradient(45deg,var(--coral) 0 14px,#ff8a8a 14px 28px);}
+  .section-card.four .bar > *{background:repeating-linear-gradient(45deg,var(--teal) 0 14px,#2fd3c2 14px 28px);}
+  .play-row{display:flex;align-items:center;gap:10px;margin-top:18px;
+    font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:22px;}
+  .section-card.three .play-row{color:var(--coral-dark);}
+  .section-card.four .play-row{color:var(--teal-dark);}
+  @media (prefers-color-scheme: dark){
+    .section-card.three .play-row{color:#ff9a9a;}
+    .section-card.four .play-row{color:#4fe3d3;}
+  }
+  .play-circle{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;flex:none;}
+  .section-card.three .play-circle{background:var(--coral);box-shadow:0 4px 0 var(--coral-dark);}
+  .section-card.four .play-circle{background:var(--teal);box-shadow:0 4px 0 var(--teal-dark);}
+  .play-circle svg{width:22px;height:22px;margin-left:3px;}
+  .done-ribbon{
+    position:absolute;top:20px;right:-38px;transform:rotate(38deg);
+    background:var(--sunny);color:#6b4a00;font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;
+    font-size:15px;padding:6px 46px;box-shadow:0 3px 8px var(--shadow);
+  }
+
+  /* ---------- game ---------- */
+  .view{display:none;}
+  .view.active{display:block;animation:viewIn .3s ease;}
+  @keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .game-top{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+  .round-btn{
+    width:54px;height:54px;border-radius:50%;background:var(--card);flex:none;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 0 var(--shadow);transition:transform .12s ease;
+  }
+  .round-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--shadow);}
+  .round-btn svg{width:26px;height:26px;}
+  .game-progress{flex:1;min-width:0;}
+  .game-progress .gp-label{
+    display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+    font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:19px;
+  }
+  .game-progress .gp-label span:last-child{color:var(--ink-soft);font-family:"Nunito",sans-serif;font-size:15px;font-weight:900;white-space:nowrap;}
+  .game-progress .bar{margin-top:6px;}
+
+  .picture-card{
+    background:var(--card);border-radius:32px;box-shadow:0 7px 0 var(--shadow);
+    padding:26px 20px 22px;text-align:center;position:relative;
+  }
+  .picture-emoji{font-size:clamp(110px,34vw,150px);line-height:1.15;display:block;animation:bob 3s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .hear-btn{
+    display:inline-flex;align-items:center;gap:12px;margin-top:8px;
+    background:var(--sunny);color:#6b4a00;border-radius:999px;padding:14px 30px;
+    font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:24px;line-height:1;
+    box-shadow:0 6px 0 var(--sunny-dark);min-height:60px;transition:transform .12s ease;
+  }
+  .hear-btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--sunny-dark);}
+  .hear-btn svg{width:30px;height:30px;}
+  .hear-btn.pulse{animation:pulse 1.6s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+  .slots{display:flex;justify-content:center;gap:12px;margin:28px 0 6px;flex-wrap:wrap;}
+  .slot{
+    width:clamp(62px,17vw,82px);height:clamp(74px,20vw,96px);border-radius:20px;
+    background:var(--slot);border:4px dashed var(--slot-border);
+    display:flex;align-items:center;justify-content:center;
+    font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:clamp(40px,11vw,54px);color:#fff;
+    transition:background .2s ease,border-color .2s ease;
+  }
+  .slot.next{border-color:var(--sunny);animation:slotGlow 1.4s ease-in-out infinite;}
+  @keyframes slotGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,201,60,.0)}50%{box-shadow:0 0 0 7px rgba(255,201,60,.35)}}
+  .slot.filled{border-style:solid;border-color:transparent;animation:popIn .45s cubic-bezier(.34,1.8,.64,1);}
+  @keyframes popIn{0%{transform:scale(.4) rotate(-10deg)}100%{transform:scale(1) rotate(0)}}
+
+  .feedback{
+    min-height:34px;text-align:center;font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:700;
+    font-size:22px;color:var(--ink-soft);margin:10px 0 4px;padding:0 8px;
+  }
+  .feedback.cheer{color:var(--good);}
+
+  .tiles{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:14px;padding:0 2px;}
+  .tile{
+    width:clamp(64px,17.5vw,84px);height:clamp(76px,20vw,98px);border-radius:20px;color:#fff;
+    font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:clamp(42px,11vw,56px);line-height:1;
+    box-shadow:0 7px 0 rgba(0,0,0,.22);transition:transform .12s ease,opacity .25s ease;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .tile:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.22);}
+  .tile.used{opacity:0;pointer-events:none;transform:scale(.5);}
+  .tile.wiggle{animation:wiggle .5s ease;}
+  @keyframes wiggle{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px) rotate(-4deg)}45%{transform:translateX(7px) rotate(4deg)}70%{transform:translateX(-5px)}90%{transform:translateX(4px)}}
+  .tile.hint{animation:hintBounce .7s ease-in-out infinite;}
+  @keyframes hintBounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-12px) scale(1.08)}}
+
+  .game-actions{display:flex;justify-content:center;gap:14px;margin-top:30px;flex-wrap:wrap;}
+  .soft-btn{
+    display:inline-flex;align-items:center;gap:9px;background:var(--card);border-radius:999px;
+    padding:13px 24px;font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:19px;line-height:1;
+    box-shadow:0 5px 0 var(--shadow);min-height:52px;transition:transform .12s ease;
+  }
+  .soft-btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--shadow);}
+  .soft-btn svg{width:23px;height:23px;}
+
+  /* ---------- badges ---------- */
+  .badges-head{display:flex;align-items:center;gap:14px;margin-bottom:6px;}
+  .badges-head h2{font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:36px;margin:0;line-height:1.1;}
+  .badges-sub{font-size:18px;font-weight:800;color:var(--ink-soft);margin:0 0 22px 68px;}
+  @media (max-width:480px){ .badges-sub{margin-left:0;} }
+  .badge-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media (min-width:640px){ .badge-grid{grid-template-columns:repeat(4,1fr);} }
+  .badge-card{
+    background:var(--card);border-radius:26px;padding:22px 14px 18px;text-align:center;
+    box-shadow:0 5px 0 var(--shadow);position:relative;
+  }
+  .badge-card .b-icon{
+    width:84px;height:84px;margin:0 auto 12px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:46px;line-height:1;
+    background:var(--card-soft);
+  }
+  .badge-card.earned .b-icon{background:radial-gradient(circle at 35% 30%,#ffe9a8,var(--sunny));box-shadow:0 5px 0 var(--sunny-dark);}
+  .badge-card.locked .b-icon{filter:grayscale(1);opacity:.45;}
+  .badge-card h3{font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:20px;margin:0 0 4px;line-height:1.15;}
+  .badge-card p{margin:0;font-size:14.5px;font-weight:800;color:var(--ink-soft);line-height:1.35;}
+  .badge-card .b-progress{font-size:14px;font-weight:900;margin-top:10px;color:var(--purple);}
+  @media (prefers-color-scheme: dark){ .badge-card .b-progress{color:#b3a1ff;} }
+  .badge-card .b-check{
+    position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;
+    background:var(--good);color:#fff;display:flex;align-items:center;justify-content:center;
+  }
+  .badge-card .b-check svg{width:17px;height:17px;}
+  .reset-zone{text-align:center;margin-top:34px;}
+  .reset-btn{font-size:14px;font-weight:800;color:var(--ink-soft);text-decoration:underline;padding:12px 16px;min-height:44px;}
+  .reset-confirm{display:none;background:var(--card);border-radius:22px;padding:20px;box-shadow:0 5px 0 var(--shadow);}
+  .reset-confirm.show{display:block;}
+  .reset-confirm p{margin:0 0 16px;font-weight:800;font-size:17px;}
+  .reset-confirm .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+  .danger-btn{background:var(--coral);color:#fff;border-radius:999px;padding:13px 26px;
+    font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:18px;box-shadow:0 5px 0 var(--coral-dark);min-height:52px;}
+
+  /* ---------- celebration ---------- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(20,27,61,.55);z-index:40;
+    display:none;align-items:center;justify-content:center;padding:20px;
+    padding-bottom:max(20px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .overlay.show{display:flex;}
+  .celebrate{
+    background:var(--card);border-radius:34px;max-width:440px;width:100%;
+    padding:30px 26px 26px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.3);
+    animation:celebrateIn .5s cubic-bezier(.34,1.6,.64,1);max-height:92dvh;overflow-y:auto;
+  }
+  @keyframes celebrateIn{from{transform:scale(.7) translateY(30px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+  .celebrate .c-emoji{font-size:92px;line-height:1.1;display:block;}
+  .celebrate h2{font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:38px;margin:6px 0 2px;line-height:1.1;}
+  .celebrate .c-word{display:flex;justify-content:center;gap:8px;margin:14px 0 6px;flex-wrap:wrap;}
+  .celebrate .c-word .mini-tile{width:52px;height:60px;font-size:32px;border-radius:14px;}
+  .celebrate .c-star{display:flex;align-items:center;justify-content:center;gap:10px;
+    font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:22px;margin:10px 0 2px;}
+  .celebrate .c-star svg{width:38px;height:38px;animation:starSpin .9s cubic-bezier(.34,1.6,.64,1);}
+  @keyframes starSpin{from{transform:scale(0) rotate(-160deg)}to{transform:scale(1) rotate(0)}}
+  .new-badge{
+    background:var(--card-soft);border:3px dashed var(--sunny);border-radius:22px;
+    padding:16px;margin:16px 0 4px;
+  }
+  .new-badge .nb-emoji{font-size:54px;line-height:1.1;display:block;}
+  .new-badge .nb-title{font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:24px;line-height:1.15;}
+  .new-badge .nb-sub{font-weight:800;color:var(--ink-soft);font-size:15px;}
+  .celebrate .c-actions{display:flex;flex-direction:column;gap:12px;margin-top:22px;}
+  .big-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:11px;width:100%;
+    border-radius:999px;padding:17px 28px;color:#fff;
+    font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:25px;line-height:1;min-height:64px;
+    transition:transform .12s ease;
+  }
+  .big-btn:active{transform:translateY(4px);}
+  .big-btn svg{width:27px;height:27px;}
+  .big-btn.go{background:var(--good);box-shadow:0 6px 0 #1f9d58;}
+  .big-btn.go:active{box-shadow:0 2px 0 #1f9d58;}
+  .big-btn.alt{background:var(--card-soft);color:var(--ink);box-shadow:0 5px 0 var(--shadow);font-size:21px;min-height:56px;}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:50;}
+
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
+  }
+</style>
+</head>
+<body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="wrap">
+
+  <!-- ============ HOME ============ -->
+  <section id="view-home" class="view active" aria-label="Choose a game">
+    <div class="topbar">
+      <div class="pill" id="star-pill" aria-label="Stars earned"></div>
+      <button class="badges-btn" id="open-badges" aria-label="See my badges">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" fill="#ffc93c"/><path d="M7 5H4a3 3 0 0 0 3.2 5M17 5h3a3 3 0 0 1-3.2 5" stroke="#ffc93c" stroke-width="2" stroke-linecap="round"/><path d="M12 14v3M8.5 20.5h7M10 17h4l.7 3.5H9.3L10 17Z" fill="#ffc93c"/></svg>
+        Badges <span class="count" id="badge-count">0/8</span>
+      </button>
+    </div>
+
+    <h1 class="greeting">Let&rsquo;s Spell! <span class="wave" aria-hidden="true">👋</span></h1>
+    <p class="subtitle">Tap a card and spell the picture word.</p>
+
+    <div class="next-badge" id="next-badge-card"></div>
+
+    <div class="sections">
+      <button class="section-card three" id="play-3" aria-label="Play 3 letter words">
+        <span class="done-ribbon" id="ribbon-3" hidden>All done! 🏆</span>
+        <span class="big-num" aria-hidden="true">3</span>
+        <h2>3-Letter Words</h2>
+        <span class="example" aria-hidden="true">
+          <span class="mini-tile" style="background:var(--coral)">C</span>
+          <span class="mini-tile" style="background:var(--sunny)">A</span>
+          <span class="mini-tile" style="background:var(--teal)">T</span>
+        </span>
+        <span class="meta" id="meta-3"></span>
+        <span class="bar" aria-hidden="true"><span id="bar-3" style="display:block"></span></span>
+        <span class="play-row">
+          <span class="play-circle"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5-13-7.5Z"/></svg></span>
+          Play
+        </span>
+      </button>
+
+      <button class="section-card four" id="play-4" aria-label="Play 4 letter words">
+        <span class="done-ribbon" id="ribbon-4" hidden>All done! 🏆</span>
+        <span class="big-num" aria-hidden="true">4</span>
+        <h2>4-Letter Words</h2>
+        <span class="example" aria-hidden="true">
+          <span class="mini-tile" style="background:var(--teal)">F</span>
+          <span class="mini-tile" style="background:var(--purple)">I</span>
+          <span class="mini-tile" style="background:var(--pink)">S</span>
+          <span class="mini-tile" style="background:var(--sunny)">H</span>
+        </span>
+        <span class="meta" id="meta-4"></span>
+        <span class="bar" aria-hidden="true"><span id="bar-4" style="display:block"></span></span>
+        <span class="play-row">
+          <span class="play-circle"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5-13-7.5Z"/></svg></span>
+          Play
+        </span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="view-game" class="view" aria-label="Spelling game">
+    <div class="game-top">
+      <button class="round-btn" id="game-back" aria-label="Back to home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="game-progress">
+        <div class="gp-label"><span id="gp-title">3-Letter Words</span><span id="gp-count"></span></div>
+        <div class="bar" aria-hidden="true"><div id="gp-bar"></div></div>
+      </div>
+      <div class="pill" id="game-stars" aria-label="Stars earned"></div>
+    </div>
+
+    <div class="picture-card">
+      <span class="picture-emoji" id="picture" role="img" aria-label="Picture clue"></span>
+      <button class="hear-btn" id="hear-btn" aria-label="Hear the word">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4Z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        Hear it
+      </button>
+    </div>
+
+    <div class="slots" id="slots" aria-label="Letter blanks"></div>
+    <p class="feedback" id="feedback" aria-live="polite"></p>
+    <div class="tiles" id="tiles" aria-label="Letter tiles"></div>
+
+    <div class="game-actions">
+      <button class="soft-btn" id="hint-btn">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18h6M10 21h4" stroke="#eda90c" stroke-width="2.4" stroke-linecap="round"/><path d="M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1 2.1h-5c0-.9-.3-1.6-1-2.1A6 6 0 0 1 12 3Z" fill="#ffc93c"/></svg>
+        Hint
+      </button>
+      <button class="soft-btn" id="skip-btn">
+        Skip
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ BADGES ============ -->
+  <section id="view-badges" class="view" aria-label="My badges">
+    <div class="badges-head">
+      <button class="round-btn" id="badges-back" aria-label="Back to home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <h2>My Badges 🏅</h2>
+    </div>
+    <p class="badges-sub" id="badges-sub"></p>
+    <div class="next-badge" id="next-badge-card-2"></div>
+    <div class="badge-grid" id="badge-grid"></div>
+    <div class="reset-zone">
+      <button class="reset-btn" id="reset-btn">Grown-ups: start over</button>
+      <div class="reset-confirm" id="reset-confirm">
+        <p>Start over? This clears all stars and badges.</p>
+        <div class="row">
+          <button class="danger-btn" id="reset-yes">Yes, start over</button>
+          <button class="soft-btn" id="reset-no">Keep playing</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ CELEBRATION ============ -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="c-title">
+  <div class="celebrate">
+    <span class="c-emoji" id="c-emoji" aria-hidden="true"></span>
+    <h2 id="c-title">Great job!</h2>
+    <div class="c-word" id="c-word" aria-hidden="true"></div>
+    <div class="c-star" id="c-star"></div>
+    <div class="new-badge" id="c-badge" hidden>
+      <span class="nb-emoji" id="c-badge-emoji" aria-hidden="true"></span>
+      <div class="nb-title" id="c-badge-title"></div>
+      <div class="nb-sub">New badge earned!</div>
+    </div>
+    <div class="c-actions">
+      <button class="big-btn go" id="c-next">
+        Next word
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button class="big-btn alt" id="c-hear">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4Z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        Hear it spelled
+      </button>
+      <button class="big-btn alt" id="c-home">Home</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var WORDS = {
+    3: [
+      {word:"CAT", emoji:"🐱"}, {word:"DOG", emoji:"🐶"}, {word:"SUN", emoji:"☀️"},
+      {word:"PIG", emoji:"🐷"}, {word:"BUS", emoji:"🚌"}, {word:"EGG", emoji:"🥚"},
+      {word:"BEE", emoji:"🐝"}, {word:"COW", emoji:"🐮"}, {word:"FOX", emoji:"🦊"},
+      {word:"ANT", emoji:"🐜"}, {word:"OWL", emoji:"🦉"}, {word:"HAT", emoji:"🎩"}
+    ],
+    4: [
+      {word:"FISH", emoji:"🐟"}, {word:"FROG", emoji:"🐸"}, {word:"CAKE", emoji:"🍰"},
+      {word:"DUCK", emoji:"🦆"}, {word:"BEAR", emoji:"🐻"}, {word:"STAR", emoji:"⭐"},
+      {word:"BIRD", emoji:"🐦"}, {word:"LION", emoji:"🦁"}, {word:"MOON", emoji:"🌙"},
+      {word:"BOAT", emoji:"⛵"}, {word:"TREE", emoji:"🌳"}, {word:"BALL", emoji:"⚽"}
+    ]
+  };
+  var TILE_COLORS = ["#ff6b6b","#12b5a5","#7c5cff","#ff9f1c","#ff8fab","#2f9eef","#2fbf71"];
+  var PRAISE = ["Great job!","You did it!","Super spelling!","Wow, amazing!","Hooray!"];
+  var ENCOURAGE = ["Try again — you can do it!","Almost! Look at the letters.","Good trying! Pick another letter.","You’ve got this! Try once more."];
+
+  var BADGES = [
+    {id:"first",    emoji:"🌟", name:"First Word",        desc:"Spell your very first word",      metric:"total", target:1},
+    {id:"starter",  emoji:"🚀", name:"Super Starter",     desc:"Spell 5 words",                   metric:"total", target:5},
+    {id:"star3",    emoji:"⭐", name:"3-Letter Star",     desc:"Spell 6 three-letter words",      metric:"three", target:6},
+    {id:"star4",    emoji:"🌈", name:"4-Letter Star",     desc:"Spell 6 four-letter words",       metric:"four",  target:6},
+    {id:"wizard",   emoji:"🪄", name:"Word Wizard",       desc:"Spell 12 words",                  metric:"total", target:12},
+    {id:"champ3",   emoji:"🏆", name:"3-Letter Champion", desc:"Spell every 3-letter word",       metric:"three", target:12},
+    {id:"champ4",   emoji:"👑", name:"4-Letter Champion", desc:"Spell every 4-letter word",       metric:"four",  target:12},
+    {id:"super",    emoji:"🎓", name:"Super Speller",     desc:"Spell all 24 words!",             metric:"total", target:24}
+  ];
+
+  /* ---------- saved progress (on this device) ---------- */
+  var STORE_KEY = "prek-spelling-v1";
+  var progress = { done3:[], done4:[] };
+  try {
+    var raw = window.localStorage.getItem(STORE_KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.done3) && Array.isArray(parsed.done4)) progress = parsed;
+    }
+  } catch(e) {}
+  function save(){
+    try { window.localStorage.setItem(STORE_KEY, JSON.stringify(progress)); } catch(e) {}
+  }
+
+  function counts(){
+    return {
+      three: progress.done3.length,
+      four: progress.done4.length,
+      total: progress.done3.length + progress.done4.length
+    };
+  }
+  function earnedBadges(){
+    var c = counts();
+    return BADGES.filter(function(b){ return c[b.metric] >= b.target; });
+  }
+  function nextBadge(){
+    var c = counts();
+    for (var i=0;i<BADGES.length;i++){
+      if (c[BADGES[i].metric] < BADGES[i].target) return BADGES[i];
+    }
+    return null;
+  }
+
+  /* ---------- helpers ---------- */
+  function $(id){ return document.getElementById(id); }
+  function shuffle(a){
+    a = a.slice();
+    for (var i=a.length-1;i>0;i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var t=a[i]; a[i]=a[j]; a[j]=t;
+    }
+    return a;
+  }
+  function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+  var STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45l-5.8 3.05 1.1-6.45-4.7-4.6 6.5-.95L12 2.6Z" fill="#ffc93c" stroke="#eda90c" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+
+  /* ---------- speech ---------- */
+  var voice = null;
+  function loadVoice(){
+    if (!("speechSynthesis" in window)) return;
+    var vs = window.speechSynthesis.getVoices();
+    voice = vs.filter(function(v){ return /^en[-_]/i.test(v.lang); })[0] || vs[0] || null;
+  }
+  if ("speechSynthesis" in window){
+    loadVoice();
+    window.speechSynthesis.onvoiceschanged = loadVoice;
+  }
+  function speak(text, rate){
+    if (!("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.rate = rate || 0.82;
+      u.pitch = 1.12;
+      if (voice) u.voice = voice;
+      window.speechSynthesis.speak(u);
+    } catch(e) {}
+  }
+
+  /* ---------- gentle sounds ---------- */
+  var audioCtx = null;
+  function tone(freq, when, dur, vol){
+    if (!audioCtx) return;
+    var t = audioCtx.currentTime + when;
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(vol || 0.14, t + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + dur + 0.05);
+  }
+  function ensureAudio(){
+    if (!audioCtx){
+      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  var SCALE = [523.25, 587.33, 659.25, 783.99]; /* C D E G */
+  function soundCorrect(pos){ ensureAudio(); tone(SCALE[Math.min(pos,3)], 0, 0.35, 0.15); tone(SCALE[Math.min(pos,3)]*2, 0.02, 0.25, 0.05); }
+  function soundWrong(){ ensureAudio(); tone(262, 0, 0.28, 0.07); tone(233, 0.14, 0.32, 0.06); }
+  function soundWin(){ ensureAudio(); [523.25,659.25,783.99,1046.5].forEach(function(f,i){ tone(f, i*0.13, 0.5, 0.15); }); }
+  function soundBadge(){ ensureAudio(); [783.99,1046.5,1318.5].forEach(function(f,i){ tone(f, i*0.16, 0.6, 0.14); }); }
+
+  /* ---------- confetti ---------- */
+  var canvas = $("confetti"), ctx = canvas.getContext("2d");
+  var pieces = [], confettiRunning = false;
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function sizeCanvas(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  window.addEventListener("resize", sizeCanvas); sizeCanvas();
+  function burst(big){
+    if (reducedMotion) return;
+    var colors = ["#ff6b6b","#ffc93c","#12b5a5","#7c5cff","#ff8fab","#2f9eef"];
+    var n = big ? 170 : 110;
+    for (var i=0;i<n;i++){
+      pieces.push({
+        x: Math.random()*canvas.width,
+        y: -30 - Math.random()*canvas.height*0.35,
+        w: 8 + Math.random()*9, h: 10 + Math.random()*12,
+        vy: 2.4 + Math.random()*3.4, vx: -1.6 + Math.random()*3.2,
+        rot: Math.random()*Math.PI, vr: -0.12 + Math.random()*0.24,
+        color: pick(colors), circle: Math.random() < 0.35
+      });
+    }
+    if (!confettiRunning){ confettiRunning = true; requestAnimationFrame(confettiStep); }
+  }
+  function confettiStep(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces = pieces.filter(function(p){ return p.y < canvas.height + 40; });
+    pieces.forEach(function(p){
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color;
+      if (p.circle){ ctx.beginPath(); ctx.arc(0,0,p.w/2,0,Math.PI*2); ctx.fill(); }
+      else ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
+    });
+    if (pieces.length){ requestAnimationFrame(confettiStep); }
+    else { confettiRunning = false; ctx.clearRect(0,0,canvas.width,canvas.height); }
+  }
+
+  /* ---------- views ---------- */
+  function show(view){
+    ["home","game","badges"].forEach(function(v){
+      $("view-"+v).classList.toggle("active", v === view);
+    });
+    window.scrollTo(0,0);
+  }
+
+  function nextBadgeHTML(){
+    var nb = nextBadge(), c = counts();
+    if (!nb){
+      return '<span class="nb-icon" aria-hidden="true">🎓</span>' +
+        '<div class="nb-body"><div class="nb-label">Amazing!</div>' +
+        '<div class="nb-name">You earned every badge!</div>' +
+        '<div class="bar"><div style="width:100%"></div></div></div>' +
+        '<span class="nb-count">24/24</span>';
+    }
+    var cur = c[nb.metric];
+    var pct = Math.round(cur / nb.target * 100);
+    return '<span class="nb-icon" aria-hidden="true">' + nb.emoji + '</span>' +
+      '<div class="nb-body"><div class="nb-label">Next badge</div>' +
+      '<div class="nb-name">' + nb.name + '</div>' +
+      '<div class="bar"><div style="width:' + pct + '%"></div></div></div>' +
+      '<span class="nb-count">' + cur + ' / ' + nb.target + '</span>';
+  }
+
+  function renderHome(){
+    var c = counts();
+    $("star-pill").innerHTML = STAR_SVG + c.total + ' <small>stars</small>';
+    $("star-pill").setAttribute("aria-label", c.total + " stars earned");
+    $("badge-count").textContent = earnedBadges().length + "/" + BADGES.length;
+    $("next-badge-card").innerHTML = nextBadgeHTML();
+    [3,4].forEach(function(n){
+      var done = n === 3 ? c.three : c.four;
+      $("meta-"+n).innerHTML = STAR_SVG + done + " of 12 words spelled";
+      var bar = $("bar-"+n);
+      bar.style.cssText = "display:block;height:100%;border-radius:999px;width:" + Math.round(done/12*100) + "%;transition:width .7s cubic-bezier(.34,1.4,.64,1)";
+      $("ribbon-"+n).hidden = done < 12;
+    });
+  }
+
+  function renderBadges(){
+    var c = counts();
+    var earned = earnedBadges();
+    $("badges-sub").textContent = "You have " + earned.length + " of " + BADGES.length + " badges and " + c.total + (c.total === 1 ? " star" : " stars") + ". Keep spelling!";
+    $("next-badge-card-2").innerHTML = nextBadgeHTML();
+    $("badge-grid").innerHTML = BADGES.map(function(b){
+      var got = c[b.metric] >= b.target;
+      var cur = Math.min(c[b.metric], b.target);
+      return '<div class="badge-card ' + (got ? "earned" : "locked") + '">' +
+        (got ? '<span class="b-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>' : "") +
+        '<div class="b-icon" aria-hidden="true">' + b.emoji + '</div>' +
+        '<h3>' + b.name + '</h3><p>' + b.desc + '</p>' +
+        '<div class="b-progress">' + (got ? "Earned!" : cur + " / " + b.target) + '</div></div>';
+    }).join("");
+  }
+
+  /* ---------- game state ---------- */
+  var game = null; /* {len, queue, idx, current, pos, mistakes, tileEls} */
+
+  function startSection(len){
+    ensureAudio();
+    var doneList = len === 3 ? progress.done3 : progress.done4;
+    var fresh = shuffle(WORDS[len].filter(function(w){ return doneList.indexOf(w.word) === -1; }));
+    var replay = shuffle(WORDS[len].filter(function(w){ return doneList.indexOf(w.word) !== -1; }));
+    game = { len: len, queue: fresh.concat(replay), idx: 0 };
+    show("game");
+    loadWord();
+  }
+
+  function loadWord(){
+    var item = game.queue[game.idx % game.queue.length];
+    game.current = item;
+    game.pos = 0;
+    game.mistakes = 0;
+    game.mistakesAtPos = 0;
+    game.finished = false;
+
+    var c = counts();
+    var doneInSection = game.len === 3 ? c.three : c.four;
+    $("gp-title").textContent = game.len + "-Letter Words";
+    $("gp-count").textContent = doneInSection + " of 12 spelled";
+    $("gp-bar").style.width = Math.round(doneInSection/12*100) + "%";
+    $("game-stars").innerHTML = STAR_SVG + c.total;
+    $("game-stars").setAttribute("aria-label", c.total + " stars earned");
+
+    $("picture").textContent = item.emoji;
+    $("picture").setAttribute("aria-label", "Picture clue");
+    $("hear-btn").classList.add("pulse");
+    setFeedback("Tap “Hear it”, then tap the letters!", false);
+
+    /* slots */
+    var slots = $("slots");
+    slots.innerHTML = "";
+    game.slotEls = item.word.split("").map(function(_, i){
+      var s = document.createElement("div");
+      s.className = "slot" + (i === 0 ? " next" : "");
+      s.setAttribute("aria-label", "Blank " + (i+1) + " of " + item.word.length);
+      slots.appendChild(s);
+      return s;
+    });
+
+    /* tiles: word letters + friendly distractors */
+    var letters = item.word.split("");
+    var alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").filter(function(l){
+      return letters.indexOf(l) === -1;
+    });
+    var distractorCount = game.len === 3 ? 2 : 2;
+    var tileLetters = shuffle(letters.concat(shuffle(alphabet).slice(0, distractorCount)));
+    var colors = shuffle(TILE_COLORS);
+    var tiles = $("tiles");
+    tiles.innerHTML = "";
+    game.tileEls = tileLetters.map(function(letter, i){
+      var b = document.createElement("button");
+      b.className = "tile";
+      b.textContent = letter;
+      b.style.background = colors[i % colors.length];
+      b.setAttribute("aria-label", "Letter " + letter);
+      b.dataset.letter = letter;
+      b.addEventListener("click", function(){ tapTile(b); });
+      tiles.appendChild(b);
+      return b;
+    });
+  }
+
+  function setFeedback(text, cheer){
+    var f = $("feedback");
+    f.textContent = text;
+    f.classList.toggle("cheer", !!cheer);
+  }
+
+  function clearHints(){
+    game.tileEls.forEach(function(t){ t.classList.remove("hint"); });
+  }
+  function showHint(){
+    clearHints();
+    var needed = game.current.word[game.pos];
+    game.tileEls.forEach(function(t){
+      if (!t.classList.contains("used") && t.dataset.letter === needed) t.classList.add("hint");
+    });
+  }
+
+  function tapTile(tile){
+    if (!game || game.finished || tile.classList.contains("used")) return;
+    ensureAudio();
+    var needed = game.current.word[game.pos];
+    if (tile.dataset.letter === needed){
+      clearHints();
+      tile.classList.add("used");
+      var slot = game.slotEls[game.pos];
+      slot.textContent = needed;
+      slot.classList.remove("next");
+      slot.classList.add("filled");
+      slot.style.background = tile.style.background;
+      slot.setAttribute("aria-label", "Letter " + needed);
+      soundCorrect(game.pos);
+      speak(needed, 0.9);
+      game.pos++;
+      game.mistakesAtPos = 0;
+      if (game.pos >= game.current.word.length){
+        game.finished = true;
+        setFeedback(pick(PRAISE), true);
+        setTimeout(completeWord, 650);
+      } else {
+        game.slotEls[game.pos].classList.add("next");
+        setFeedback(pick(["Yes!","That’s it!","Great!","Keep going!"]), true);
+      }
+    } else {
+      game.mistakes++;
+      game.mistakesAtPos++;
+      soundWrong();
+      tile.classList.remove("wiggle");
+      void tile.offsetWidth;
+      tile.classList.add("wiggle");
+      setFeedback(pick(ENCOURAGE), false);
+      if (game.mistakesAtPos >= 2) showHint();
+    }
+  }
+
+  function completeWord(){
+    var word = game.current.word;
+    var doneList = game.len === 3 ? progress.done3 : progress.done4;
+    var isNew = doneList.indexOf(word) === -1;
+    var badgesBefore = earnedBadges().map(function(b){ return b.id; });
+    if (isNew){
+      doneList.push(word);
+      save();
+    }
+    var newBadges = earnedBadges().filter(function(b){ return badgesBefore.indexOf(b.id) === -1; });
+    var sectionDone = doneList.length >= 12;
+    var c = counts();
+
+    soundWin();
+    burst(sectionDone || newBadges.length > 0);
+    if (newBadges.length) setTimeout(soundBadge, 550);
+
+    $("c-emoji").textContent = sectionDone && isNew ? "🏆" : game.current.emoji;
+    $("c-title").textContent = sectionDone && isNew
+      ? "You finished all " + game.len + "-letter words!"
+      : pick(PRAISE);
+    var colors = shuffle(TILE_COLORS);
+    $("c-word").innerHTML = word.split("").map(function(l, i){
+      return '<span class="mini-tile" style="background:' + colors[i % colors.length] + '">' + l + '</span>';
+    }).join("");
+    $("c-star").innerHTML = STAR_SVG + (isNew
+      ? "<span>You earned a star! " + c.total + " total</span>"
+      : "<span>Great spelling again! " + c.total + " stars</span>");
+
+    if (newBadges.length){
+      var b = newBadges[newBadges.length - 1];
+      $("c-badge").hidden = false;
+      $("c-badge-emoji").textContent = b.emoji;
+      $("c-badge-title").textContent = b.name;
+    } else {
+      $("c-badge").hidden = true;
+    }
+
+    var spelled = word.split("").join(". ") + ". " + word.charAt(0) + word.slice(1).toLowerCase() + "!";
+    speak((sectionDone && isNew ? "Wow! You finished them all! " : pick(PRAISE) + " ") + spelled, 0.85);
+
+    $("overlay").classList.add("show");
+    $("c-next").focus();
+  }
+
+  function nextWord(){
+    $("overlay").classList.remove("show");
+    game.idx++;
+    if (game.idx >= game.queue.length){
+      /* reshuffle for another round, fresh words first */
+      var doneList = game.len === 3 ? progress.done3 : progress.done4;
+      var fresh = shuffle(WORDS[game.len].filter(function(w){ return doneList.indexOf(w.word) === -1; }));
+      var replay = shuffle(WORDS[game.len].filter(function(w){ return doneList.indexOf(w.word) !== -1; }));
+      game.queue = fresh.concat(replay);
+      game.idx = 0;
+    }
+    loadWord();
+  }
+
+  /* ---------- wire up ---------- */
+  $("play-3").addEventListener("click", function(){ startSection(3); });
+  $("play-4").addEventListener("click", function(){ startSection(4); });
+  $("open-badges").addEventListener("click", function(){ renderBadges(); show("badges"); });
+  $("badges-back").addEventListener("click", function(){ renderHome(); show("home"); });
+  $("game-back").addEventListener("click", function(){
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    renderHome(); show("home");
+  });
+  $("hear-btn").addEventListener("click", function(){
+    ensureAudio();
+    $("hear-btn").classList.remove("pulse");
+    if (game) speak(game.current.word.charAt(0) + game.current.word.slice(1).toLowerCase(), 0.78);
+  });
+  $("hint-btn").addEventListener("click", function(){
+    if (!game || game.finished) return;
+    ensureAudio();
+    showHint();
+    setFeedback("The bouncing letter goes next!", false);
+  });
+  $("skip-btn").addEventListener("click", function(){
+    if (!game) return;
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    game.idx++;
+    if (game.idx >= game.queue.length) game.idx = 0;
+    loadWord();
+  });
+  $("c-next").addEventListener("click", nextWord);
+  $("c-hear").addEventListener("click", function(){
+    if (!game) return;
+    var w = game.current.word;
+    speak(w.split("").join(". ") + ". " + w.charAt(0) + w.slice(1).toLowerCase() + "!", 0.82);
+  });
+  $("c-home").addEventListener("click", function(){
+    $("overlay").classList.remove("show");
+    renderHome(); show("home");
+  });
+  $("reset-btn").addEventListener("click", function(){
+    $("reset-confirm").classList.add("show");
+    $("reset-btn").style.display = "none";
+  });
+  $("reset-no").addEventListener("click", function(){
+    $("reset-confirm").classList.remove("show");
+    $("reset-btn").style.display = "";
+  });
+  $("reset-yes").addEventListener("click", function(){
+    progress = { done3:[], done4:[] };
+    save();
+    $("reset-confirm").classList.remove("show");
+    $("reset-btn").style.display = "";
+    renderBadges(); renderHome();
+  });
+
+  renderHome();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "description": "An interactive spelling game for pre-K children with sections for three-letter and four-letter words.",
+  "entry": "index.html",
+  "name": "Pre-K Spelling Game",
+  "platformVersion": 15,
+  "runtime": "static",
+  "slug": "pre-k-spelling-game"
+}
