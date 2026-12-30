@@ -79,7 +79,25 @@
   }
   h1.greeting .wave{display:inline-block;animation:wave 2.4s ease-in-out infinite;transform-origin:70% 80%;}
   @keyframes wave{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(18deg)}25%{transform:rotate(-8deg)}40%{transform:rotate(14deg)}}
-  .subtitle{text-align:center;font-size:19px;font-weight:800;color:var(--ink-soft);margin:0 0 24px;}
+  .subtitle{text-align:center;font-size:19px;font-weight:800;color:var(--ink-soft);margin:0 0 18px;}
+
+  /* ---------- picture style switch ---------- */
+  .style-switch{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:22px;}
+  .style-label{font-size:13px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);}
+  .segmented{
+    display:flex;gap:6px;background:var(--card);border-radius:999px;padding:6px;
+    box-shadow:0 5px 0 var(--shadow);width:min(100%,460px);
+  }
+  .segmented button{
+    flex:1;display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    border-radius:999px;padding:13px 10px;min-height:54px;
+    font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:20px;line-height:1;
+    color:var(--ink-soft);transition:background .15s ease,color .15s ease,transform .12s ease;
+    white-space:nowrap;
+  }
+  .segmented button .seg-icon{font-size:23px;line-height:1;}
+  .segmented button:active{transform:scale(.97);}
+  .segmented button.active{background:var(--purple);color:#fff;box-shadow:0 4px 0 var(--purple-dark);}
 
   /* ---------- next badge progress ---------- */
   .next-badge{
@@ -169,8 +187,23 @@
     background:var(--card);border-radius:32px;box-shadow:0 7px 0 var(--shadow);
     padding:26px 20px 22px;text-align:center;position:relative;
   }
-  .picture-emoji{font-size:clamp(110px,34vw,150px);line-height:1.15;display:block;animation:bob 3s ease-in-out infinite;}
+  /* Fixed frame so swapping emoji -> photo never shifts the tiles below. */
+  .picture-frame{
+    width:min(100%,430px);aspect-ratio:8/5;margin:0 auto;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .picture-emoji{font-size:clamp(120px,38vw,170px);line-height:1.15;display:block;animation:bob 3s ease-in-out infinite;}
+  .picture-emoji.hidden{display:none;}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .picture-photo{
+    display:none;width:100%;height:100%;object-fit:cover;
+    border-radius:24px;background:var(--slot);
+    box-shadow:0 6px 0 var(--shadow);
+  }
+  .picture-photo.show{display:block;animation:photoIn .35s ease;}
+  @keyframes photoIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+  .photo-credit{font-size:12.5px;font-weight:700;color:var(--ink-soft);margin-top:12px;line-height:1.4;min-height:18px;}
+  .photo-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
   .hear-btn{
     display:inline-flex;align-items:center;gap:12px;margin-top:8px;
     background:var(--sunny);color:#6b4a00;border-radius:999px;padding:14px 30px;
@@ -297,6 +330,12 @@
   }
   @keyframes celebrateIn{from{transform:scale(.7) translateY(30px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
   .celebrate .c-emoji{font-size:92px;line-height:1.1;display:block;}
+  .celebrate .c-emoji.hidden{display:none;}
+  .celebrate .c-photo{
+    display:none;width:min(100%,300px);aspect-ratio:4/3;object-fit:cover;
+    border-radius:20px;margin:0 auto;background:var(--slot);box-shadow:0 5px 0 var(--shadow);
+  }
+  .celebrate .c-photo.show{display:block;}
   .celebrate h2{font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:38px;margin:6px 0 2px;line-height:1.1;}
   .celebrate .c-word{display:flex;justify-content:center;gap:8px;margin:14px 0 6px;flex-wrap:wrap;}
   .celebrate .c-word .mini-tile{width:52px;height:60px;font-size:32px;border-radius:14px;}
@@ -347,6 +386,14 @@
 
     <h1 class="greeting">Let&rsquo;s Spell! <span class="wave" aria-hidden="true">👋</span></h1>
     <p class="subtitle">100+ words in each card — spell as many as you like!</p>
+
+    <div class="style-switch">
+      <span class="style-label" id="style-label">Picture style</span>
+      <div class="segmented" role="group" aria-labelledby="style-label">
+        <button id="style-emoji" aria-pressed="true"><span class="seg-icon" aria-hidden="true">😀</span> Emoji</button>
+        <button id="style-photo" aria-pressed="false"><span class="seg-icon" aria-hidden="true">📷</span> Real photos</button>
+      </div>
+    </div>
 
     <div class="next-badge" id="next-badge-card"></div>
 
@@ -409,7 +456,11 @@
     </div>
 
     <div class="picture-card">
-      <span class="picture-emoji" id="picture" role="img" aria-label="Picture clue"></span>
+      <div class="picture-frame">
+        <span class="picture-emoji" id="picture" role="img" aria-label="Picture clue"></span>
+        <img class="picture-photo" id="picture-photo" alt="Picture clue" />
+      </div>
+      <div class="photo-credit" id="photo-credit" hidden></div>
       <button class="hear-btn" id="hear-btn" aria-label="Hear the word">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4Z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
         Hear it
@@ -469,6 +520,7 @@
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="c-title">
   <div class="celebrate">
     <span class="c-emoji" id="c-emoji" aria-hidden="true"></span>
+    <img class="c-photo" id="c-photo" alt="" aria-hidden="true" />
     <h2 id="c-title">Great job!</h2>
     <div class="c-word" id="c-word" aria-hidden="true"></div>
     <div class="c-star" id="c-star"></div>
@@ -539,6 +591,316 @@
   } catch(e) {}
   function save(){
     try { window.localStorage.setItem(STORE_KEY, JSON.stringify(progress)); } catch(e) {}
+  }
+
+  /* ---------- picture style: emoji or real photos ---------- */
+  var STYLE_KEY = "prek-spelling-picture-style";
+  var PHOTO_CACHE_KEY = "prek-spelling-photo-cache-v1";
+  var pictureStyle = "emoji";
+  try { if (window.localStorage.getItem(STYLE_KEY) === "photo") pictureStyle = "photo"; } catch(e) {}
+  var photoCache = {};
+  try {
+    var cachedPhotos = JSON.parse(window.localStorage.getItem(PHOTO_CACHE_KEY) || "{}");
+    if (cachedPhotos && typeof cachedPhotos === "object") photoCache = cachedPhotos;
+  } catch(e) {}
+  function savePhotoCache(){
+    try { window.localStorage.setItem(PHOTO_CACHE_KEY, JSON.stringify(photoCache)); } catch(e) {}
+  }
+  var photoRequests = {}; /* in-flight lookups, by word */
+
+  /* Descriptive searches for words whose plain name is ambiguous or abstract,
+     so the photo matches the emoji clue (BAT the animal, not the baseball bat). */
+  var PHOTO_QUERIES = {
+    CAT:"tabby cat kitten", DOG:"dog puppy", PIG:"pig farm", COW:"cow pasture",
+    SUN:"sunset sun ocean", EGG:"egg nest bird", BAG:"shopping bag",
+    JAR:"glass jar", CAR:"car road driving",
+    FOX:"red fox", ANT:"ant insect", HEN:"hen chicken", BEE:"honey bee flower",
+    BUG:"caterpillar leaf", RAT:"rat animal", FISH:"tropical fish aquarium",
+    BIRD:"colorful bird", BEAR:"brown bear", LAMB:"lamb sheep", PONY:"pony horse",
+    SEAL:"seal animal beach", DOVE:"white dove bird", CROW:"crow bird",
+    MULE:"mule donkey", BULL:"bull cattle", WORM:"earthworm garden", DUCK:"duck swimming water",
+    STAR:"star night sky", CAKE:"birthday cake candles",
+    BAT:"fruit bat hanging", BOW:"hair bow ribbon", RUN:"running child", SAD:"sad child face",
+    WET:"wet leaves rain drops", MOM:"mother and child", DAD:"father and child",
+    BOY:"young boy smiling", MAN:"smiling man", KID:"child playing", HUG:"hugging friends",
+    CRY:"crying child", NAP:"sleeping child", EAT:"child eating", SIP:"drinking straw cup",
+    WIN:"gold trophy", FIX:"repairing wrench tools", SEW:"sewing needle thread",
+    CUT:"scissors cutting paper", MIX:"mixing bowl kitchen", RED:"red apple",
+    ONE:"digit one", TWO:"digit two", SIX:"digit six", TEN:"digit ten",
+    FOUR:"digit four", FIVE:"digit five", NINE:"digit nine", ZERO:"digit zero",
+    TAN:"tan sand beach", DOT:"red polka dots", GAS:"gas station pump", OIL:"oil barrel",
+    INN:"country inn building", GYM:"gym exercise equipment", MIC:"microphone",
+    ELF:"christmas elf", UFO:"flying saucer ufo", BOA:"boa constrictor snake",
+    FLY:"housefly insect", SKY:"blue sky clouds", DAY:"sunrise morning sky",
+    SEA:"sea ocean waves", ICE:"ice cubes", EYE:"human eye close", EAR:"human ear",
+    ARM:"arm muscle", LEG:"child legs jumping", LIP:"smiling lips", RIB:"barbecue ribs",
+    WEB:"spider web dew", VAN:"camper van", JET:"jet airplane sky", APE:"gorilla ape",
+    RAM:"ram sheep horns", HOG:"pig hog farm", YAM:"yam sweet potato", TEA:"cup of tea",
+    AXE:"axe tool wood", SAW:"hand saw tool", TIE:"necktie suit", BIN:"trash bin",
+    CAN:"tin can", JUG:"water jug pitcher", MUG:"coffee mug", TUB:"bathtub bathroom",
+    TAP:"water faucet tap", PIN:"push pin board", SKI:"skiing snow", TOY:"teddy bear toy",
+    BUD:"flower bud spring", DEW:"dew drops leaf", FOG:"foggy morning field",
+    DIG:"digging shovel garden", NET:"fishing net", ART:"artist painting palette",
+    GEM:"gemstone diamond", FAN:"hand fan folding", PAW:"dog paw print",
+    HUT:"small hut cabin", HAY:"hay bales field", KOI:"koi fish pond",
+    DODO:"dodo bird", KIWI:"kiwi fruit", MILK:"glass of milk", RICE:"bowl of rice",
+    CORN:"corn cob", BEAN:"beans bowl", LEAF:"green leaf tree", ROSE:"red rose flower",
+    PALM:"palm tree beach", PINE:"pine tree forest", RAIN:"rain drops puddle",
+    SNOW:"snowman winter snow", WIND:"kite flying wind", FIRE:"campfire fire flames",
+    ROCK:"rock stone nature", HILL:"green hill countryside", DAWN:"dawn sunrise sky",
+    DUSK:"dusk sunset sky", NOON:"midday sun sky", PAGE:"open book pages",
+    GAME:"board game pieces", CARD:"playing cards", KITE:"kite flying sky",
+    YOYO:"yo-yo toy", SONG:"singing choir music", FLAG:"colorful flag waving",
+    SIGN:"street sign", HOME:"house home garden", TENT:"camping tent outdoors",
+    CITY:"city skyline buildings", TOWN:"small town street", ROAD:"country road",
+    MALL:"shopping mall interior", BANK:"bank building", MAIL:"envelope mail letter",
+    SHOW:"theatre stage show", DOLL:"doll toy dress", RING:"gold ring jewelry",
+    COAT:"winter coat", SOCK:"colorful socks", BOOT:"rain boots puddle",
+    MITT:"mittens gloves winter", WAND:"magic wand stars", HOOK:"fishing hook",
+    NEST:"bird nest eggs", HOLE:"hole in ground", WALL:"brick wall",
+    HAND:"child hand waving", FACE:"smiling child face", NOSE:"child nose face",
+    EYES:"eyes close up", WING:"bird wing feathers", WALK:"child walking path",
+    SWIM:"child swimming pool", SLED:"sled snow winter", BIKE:"bicycle bike",
+    TAXI:"yellow taxi cab", SHIP:"large ship ocean", CART:"shopping cart store",
+    KING:"king crown", HERO:"superhero costume", CHEF:"chef cooking kitchen",
+    KISS:"lovebirds kissing", WAVE:"waving hand hello", CLAP:"clapping hands",
+    SOAP:"soap bubbles hands", COMB:"hair comb", LOCK:"padlock lock key",
+    PINK:"pink flower", BLUE:"blue sky", GRAY:"gray elephant", BULB:"light bulb glowing",
+    PLUG:"electric plug socket", COIN:"gold coins stack", GIFT:"gift box present",
+    SOFA:"sofa couch living room", SURF:"surfing ocean wave", HERB:"fresh herbs basil"
+  };
+
+  /* Titles with these words are diagrams, artwork, or not kid-appropriate. */
+  var PHOTO_BANNED = /\b(diagram|logo|icon|drawing|illustration|cartoon|clipart|sketch|poster|chart|graph|coat of arms|emblem|screenshot|book cover|album cover|watercolor|engraving|lithograph|nude|naked|erotic|sexy|bikini|lingerie|corpse|slaughter|blood|gore|dissection|anatomy|microscopic|satellite|memorial|shooting|funeral|grave|cemetery|surgery|disease|virus|bacteria|copulating|mating|google art|stamp|dead|skeleton|soldier|soldiers|military|weapon|gun|rifle|protest|hospital|figurine|figurines|carving|taxidermy|hunting)\b/i;
+
+  /* Credit metadata is contributor-authored: parse it in an inert document
+     (no scripts or handlers ever run) and keep only the text. */
+  function stripHTML(html){
+    var text = "";
+    try {
+      var doc = new DOMParser().parseFromString(String(html || ""), "text/html");
+      text = doc.body ? doc.body.textContent : "";
+    } catch(e) {
+      text = String(html || "").replace(/<[^>]*>/g, " ");
+    }
+    return (text || "").replace(/\s+/g, " ").trim();
+  }
+
+  function commonsSearch(query){
+    var url = "https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*" +
+      "&generator=search&gsrnamespace=6&gsrlimit=24" +
+      "&prop=imageinfo&iiprop=url%7Cmime%7Csize%7Cextmetadata&iiurlwidth=800" +
+      "&iiextmetadatafilter=Artist%7CLicenseShortName" +
+      "&gsrsearch=" + encodeURIComponent(query);
+    function attempt(triesLeft){
+      var opts = {}, timer = null;
+      if (window.AbortController) {
+        var ctl = new AbortController();
+        opts.signal = ctl.signal;
+        timer = setTimeout(function(){ ctl.abort(); }, 9000);
+      }
+      return fetch(url, opts).then(function(r){
+        if (timer) clearTimeout(timer);
+        if (!r.ok) throw new Error("http " + r.status);
+        return r.json();
+      }).then(function(data){
+        if (data && data.error) throw new Error(data.error.code || "api error");
+        var pages = (data && data.query && data.query.pages)
+          ? Object.keys(data.query.pages).map(function(k){ return data.query.pages[k]; }) : [];
+        pages.sort(function(a, b){ return (a.index || 99) - (b.index || 99); });
+        return pages;
+      }).catch(function(err){
+        if (timer) clearTimeout(timer);
+        if (triesLeft > 0) {
+          return new Promise(function(res){ setTimeout(res, 1400); })
+            .then(function(){ return attempt(triesLeft - 1); });
+        }
+        throw err;
+      });
+    }
+    return attempt(1); /* Commons search is sometimes briefly "too busy" */
+  }
+
+  function scorePhoto(word, query, page){
+    var info = page.imageinfo && page.imageinfo[0];
+    if (!info || !info.thumburl) return null;
+    if (!/^https:\/\/(thumb|upload)\.wikimedia\.org\//.test(info.thumburl)) return null;
+    if (["image/jpeg", "image/png", "image/webp"].indexOf(info.mime) === -1) return null;
+    var w = info.width || 0, h = info.height || 0;
+    if (w < 400 || h < 300) return null;
+    var aspect = w / h;
+    if (aspect < 0.55 || aspect > 2.4) return null;
+    var title = (page.title || "").replace(/^File:/i, "")
+      .replace(/\.[a-z0-9]+$/i, "").replace(/_/g, " ");
+    var lower = title.toLowerCase();
+    if (PHOTO_BANNED.test(lower)) return null;
+    if (word !== "MAP" && /\bmaps?\b/.test(lower)) return null;
+    if (word !== "ART" && word !== "DODO" && /\bpaintings?\b/.test(lower)) return null;
+    if (word !== "FLAG" && /\bflag of\b/.test(lower)) return null;
+    if (word !== "SIGN" && /\bsigns?\b/.test(lower)) return null;
+    if (["KING", "HERO"].indexOf(word) === -1 && /\b(statue|sculpture)\b/.test(lower)) return null;
+    if (word !== "DODO" && /\b(museum|museo|musée)\b/.test(lower)) return null;
+    if (["TOY", "YOYO", "DOLL"].indexOf(word) === -1 && /\b(toy|plush|stuffed)\b/.test(lower)) return null;
+    if (["HERO", "KING", "ELF"].indexOf(word) === -1 && /\bcostume\b/.test(lower)) return null;
+    if (word !== "DODO" && /\bmodel\b/.test(lower)) return null;
+
+    var score = Math.max(0, 24 - (page.index || 24)) * 1.5;
+    var wordLower = word.toLowerCase();
+    var tokens = lower.split(/[^a-z0-9]+/);
+    var hasWord = tokens.indexOf(wordLower) !== -1 || tokens.indexOf(wordLower + "s") !== -1;
+    if (hasWord) score += 40;
+    if (lower.indexOf(wordLower) === 0) score += 12;
+    var termHits = 0;
+    query.toLowerCase().split(/[^a-z0-9]+/).forEach(function(t){
+      if (t.length > 2 && t !== wordLower && tokens.indexOf(t) !== -1) { termHits++; score += 7; }
+    });
+    if (info.mime === "image/jpeg") score += 5;
+    if (aspect >= 1.05 && aspect <= 1.85) score += 8;
+    else if (aspect >= 0.8 && aspect < 1.05) score += 4;
+    if (w >= 1200) score += 4;
+    if (title.length > 72) score -= 8;
+    if (/\b(cave|market|temple|festival|parade|competition)\b/.test(lower)) score -= 30;
+    if (/geograph/i.test(lower)) score -= 5;
+    if (/\b(19|20)\d\d\b/.test(lower)) score -= 3;
+    if (!hasWord && termHits === 0 && (page.index || 99) > 2) return null;
+    if (score < 18) return null;
+
+    var meta = info.extmetadata || {};
+    var artist = meta.Artist ? stripHTML(meta.Artist.value) : "";
+    /* Old prints/book scans slip past the title filters; push them down. */
+    var yearMatch = lower.match(/\b(1[0-8]\d\d|19[0-2]\d)\b/);
+    if (yearMatch) score -= 25;
+    if (/internet archive/i.test(artist)) score -= 25;
+    if (score < 18) return null;
+    if (artist.length > 64) artist = artist.slice(0, 61).trim() + "…";
+    var license = meta.LicenseShortName ? stripHTML(meta.LicenseShortName.value) : "";
+    if (license.length > 40) license = license.slice(0, 37).trim() + "…";
+    var source = /^https:\/\/commons\.wikimedia\.org\//.test(info.descriptionurl || "")
+      ? info.descriptionurl : "";
+    return { url: info.thumburl, source: source,
+             artist: artist, license: license, score: score };
+  }
+
+  function pickPhoto(word, query, pages){
+    var best = null;
+    pages.forEach(function(page){
+      var candidate = scorePhoto(word, query, page);
+      if (candidate && (!best || candidate.score > best.score)) best = candidate;
+    });
+    return best;
+  }
+
+  /* Resolves to {url, source, artist, license} or null (keep the emoji).
+     Never rejects, so the game can never block on photos. A word with no
+     suitable photo is remembered ({none:true}) and keeps its emoji; a
+     transient network/"too busy" failure is not remembered, so the word
+     tries again next time it comes up. */
+  function fetchPhoto(item){
+    var word = item.word;
+    if (photoCache[word] && photoCache[word].url &&
+        /^https:\/\/(thumb|upload)\.wikimedia\.org\//.test(photoCache[word].url)) {
+      return Promise.resolve(photoCache[word]);
+    }
+    if (photoCache[word] && photoCache[word].none) return Promise.resolve(null);
+    if (photoRequests[word]) return photoRequests[word];
+    if (!window.fetch) return Promise.resolve(null);
+    var query = PHOTO_QUERIES[word] || word.toLowerCase();
+    var request = commonsSearch(query + " filetype:bitmap").then(function(pages){
+      var best = pickPhoto(word, query, pages);
+      if (best || PHOTO_QUERIES[word]) return best;
+      /* Plain concrete nouns get a second chance searching titles only. */
+      return commonsSearch("intitle:" + word.toLowerCase() + " filetype:bitmap")
+        .then(function(pages2){ return pickPhoto(word, word.toLowerCase(), pages2); });
+    }).then(function(best){
+      delete photoRequests[word];
+      if (!best) {
+        photoCache[word] = { none: true };
+        savePhotoCache();
+        return null;
+      }
+      var entry = { url: best.url, source: best.source, artist: best.artist, license: best.license };
+      photoCache[word] = entry;
+      savePhotoCache();
+      return entry;
+    }).catch(function(){
+      delete photoRequests[word];
+      return null; /* emoji for now; retry next time this word appears */
+    });
+    photoRequests[word] = request;
+    return request;
+  }
+
+  var pictureToken = 0;
+  function renderPicture(item){
+    var token = ++pictureToken;
+    var emojiEl = $("picture"), photoEl = $("picture-photo"), creditEl = $("photo-credit");
+    emojiEl.textContent = item.emoji;
+    emojiEl.classList.remove("hidden");
+    photoEl.classList.remove("show");
+    photoEl.removeAttribute("src");
+    creditEl.innerHTML = "";
+    /* Reserve the credit line in photo mode so nothing shifts when it fills. */
+    creditEl.hidden = pictureStyle !== "photo";
+    if (pictureStyle !== "photo") return;
+
+    /* The emoji stays up as the placeholder until the photo is ready. */
+    fetchPhoto(item).then(function(entry){
+      if (!entry || token !== pictureToken || pictureStyle !== "photo" ||
+          !game || game.current !== item) return;
+      var img = new Image();
+      img.onload = function(){
+        if (token !== pictureToken || pictureStyle !== "photo" ||
+            !game || game.current !== item) return;
+        photoEl.src = entry.url;
+        photoEl.classList.add("show");
+        emojiEl.classList.add("hidden");
+        var credit = entry.artist ? "Photo: " + entry.artist : "Photo via Wikimedia Commons";
+        if (entry.license) credit += " · " + entry.license;
+        if (entry.source) {
+          var a = document.createElement("a");
+          a.href = entry.source;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = credit;
+          a.setAttribute("aria-label", "Photo credit and source on Wikimedia Commons");
+          creditEl.appendChild(a);
+        } else {
+          creditEl.textContent = credit;
+        }
+        creditEl.hidden = false;
+      };
+      img.onerror = function(){
+        photoCache[item.word] = { none: true }; /* emoji stays for this word */
+        savePhotoCache();
+      };
+      img.src = entry.url;
+    });
+
+    /* Warm up the next word's photo so it appears instantly. */
+    if (game && game.queue && game.queue[1]) {
+      var nextItem = game.queue[1];
+      setTimeout(function(){
+        if (token !== pictureToken || pictureStyle !== "photo") return;
+        fetchPhoto(nextItem).then(function(entry){
+          if (entry) { var pre = new Image(); pre.src = entry.url; }
+        });
+      }, 700);
+    }
+  }
+
+  function renderStyleSwitch(){
+    var isPhoto = pictureStyle === "photo";
+    $("style-emoji").classList.toggle("active", !isPhoto);
+    $("style-photo").classList.toggle("active", isPhoto);
+    $("style-emoji").setAttribute("aria-pressed", String(!isPhoto));
+    $("style-photo").setAttribute("aria-pressed", String(isPhoto));
+  }
+  function setPictureStyle(style){
+    pictureStyle = style;
+    try { window.localStorage.setItem(STYLE_KEY, style); } catch(e) {}
+    renderStyleSwitch();
+    showToast(style === "photo" ? "Real photos on 📷" : "Emoji pictures on 😀");
+    if (game && game.current) renderPicture(game.current);
   }
 
   function counts(){
@@ -766,8 +1128,7 @@
     $("game-stars").innerHTML = STAR_SVG + c.total;
     $("game-stars").setAttribute("aria-label", c.total + " stars earned");
 
-    $("picture").textContent = item.emoji;
-    $("picture").setAttribute("aria-label", "Picture clue");
+    renderPicture(item);
     $("hear-btn").classList.add("pulse");
     setFeedback("Tap “Hear it”, then tap the letters!", false);
 
@@ -883,6 +1244,27 @@
     if (newBadges.length) setTimeout(soundBadge, 550);
 
     $("c-emoji").textContent = game.current.emoji;
+    $("c-emoji").classList.remove("hidden");
+    var cPhoto = $("c-photo");
+    cPhoto.classList.remove("show");
+    cPhoto.removeAttribute("src");
+    if (pictureStyle === "photo") {
+      var celebrateItem = game.current;
+      fetchPhoto(celebrateItem).then(function(entry){
+        if (!entry || pictureStyle !== "photo" || !game || game.current !== celebrateItem ||
+            !$("overlay").classList.contains("show")) return;
+        var img = new Image();
+        img.onload = function(){
+          if (game && game.current === celebrateItem &&
+              $("overlay").classList.contains("show")) {
+            cPhoto.src = entry.url;
+            cPhoto.classList.add("show");
+            $("c-emoji").classList.add("hidden");
+          }
+        };
+        img.src = entry.url;
+      });
+    }
     $("c-title").textContent = pick(PRAISE);
     var colors = shuffle(TILE_COLORS);
     $("c-word").innerHTML = word.split("").map(function(l, i){
@@ -913,6 +1295,8 @@
   }
 
   /* ---------- wire up ---------- */
+  $("style-emoji").addEventListener("click", function(){ setPictureStyle("emoji"); });
+  $("style-photo").addEventListener("click", function(){ setPictureStyle("photo"); });
   $("play-3").addEventListener("click", function(){ startSection(3); });
   $("play-4").addEventListener("click", function(){ startSection(4); });
   $("open-badges").addEventListener("click", function(){ renderBadges(); show("badges"); });
@@ -987,6 +1371,7 @@
     showToast("Progress reset — fresh start!");
   });
 
+  renderStyleSwitch();
   renderHome();
 })();
 </script>
