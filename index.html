@@ -252,13 +252,36 @@
   }
   .badge-card .b-check svg{width:17px;height:17px;}
   .reset-zone{text-align:center;margin-top:34px;}
-  .reset-btn{font-size:14px;font-weight:800;color:var(--ink-soft);text-decoration:underline;padding:12px 16px;min-height:44px;}
-  .reset-confirm{display:none;background:var(--card);border-radius:22px;padding:20px;box-shadow:0 5px 0 var(--shadow);}
-  .reset-confirm.show{display:block;}
-  .reset-confirm p{margin:0 0 16px;font-weight:800;font-size:17px;}
-  .reset-confirm .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+  .reset-footer{text-align:center;margin-top:30px;}
+  .reset-btn{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:15px;font-weight:800;color:var(--ink-soft);
+    border:2px solid var(--slot-border);border-radius:999px;
+    padding:10px 20px;min-height:46px;background:transparent;
+    transition:color .12s ease,border-color .12s ease;
+  }
+  .reset-btn svg{width:17px;height:17px;flex:none;}
+  .reset-btn:active{color:var(--coral-dark);border-color:var(--coral);}
   .danger-btn{background:var(--coral);color:#fff;border-radius:999px;padding:13px 26px;
     font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:18px;box-shadow:0 5px 0 var(--coral-dark);min-height:52px;}
+  .danger-btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--coral-dark);}
+  .reset-card{
+    background:var(--card);border-radius:28px;max-width:420px;width:100%;
+    padding:28px 24px 24px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.3);
+    animation:celebrateIn .35s cubic-bezier(.34,1.6,.64,1);
+  }
+  .reset-card h2{font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:27px;margin:0 0 8px;line-height:1.15;}
+  .reset-card p{margin:0 0 22px;font-weight:800;font-size:16px;color:var(--ink-soft);line-height:1.45;}
+  .reset-card .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+  .reset-card .row > button{flex:1 1 140px;justify-content:center;}
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);z-index:60;opacity:0;pointer-events:none;
+    background:var(--ink);color:var(--bg);font-weight:900;font-size:16px;
+    border-radius:999px;padding:13px 24px;box-shadow:0 8px 24px rgba(0,0,0,.28);
+    transition:opacity .25s ease,transform .25s ease;white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
 
   /* ---------- celebration ---------- */
   .overlay{
@@ -363,6 +386,13 @@
         </span>
       </button>
     </div>
+
+    <div class="reset-footer">
+      <button class="reset-btn" data-reset-open>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5A9 9 0 1 1 3 13.5"/><path d="M3 3.8v5h5"/></svg>
+        Reset Progress
+      </button>
+    </div>
   </section>
 
   <!-- ============ GAME ============ -->
@@ -414,17 +444,26 @@
     <div class="next-badge" id="next-badge-card-2"></div>
     <div class="badge-grid" id="badge-grid"></div>
     <div class="reset-zone">
-      <button class="reset-btn" id="reset-btn">Grown-ups: start over</button>
-      <div class="reset-confirm" id="reset-confirm">
-        <p>Start over? This clears all stars and badges.</p>
-        <div class="row">
-          <button class="danger-btn" id="reset-yes">Yes, start over</button>
-          <button class="soft-btn" id="reset-no">Keep playing</button>
-        </div>
-      </div>
+      <button class="reset-btn" data-reset-open>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5A9 9 0 1 1 3 13.5"/><path d="M3 3.8v5h5"/></svg>
+        Reset Progress
+      </button>
     </div>
   </section>
 </div>
+
+<!-- ============ RESET CONFIRM ============ -->
+<div class="overlay" id="reset-overlay" role="alertdialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-desc">
+  <div class="reset-card">
+    <h2 id="reset-title">Reset all stars and badges?</h2>
+    <p id="reset-desc">This clears every star, badge, and words-spelled count in both games, and starts fresh. It can&rsquo;t be undone.</p>
+    <div class="row">
+      <button class="soft-btn" id="reset-no">Cancel</button>
+      <button class="danger-btn" id="reset-yes">Yes, reset</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- ============ CELEBRATION ============ -->
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="c-title">
@@ -910,20 +949,42 @@
     $("overlay").classList.remove("show");
     renderHome(); show("home");
   });
-  $("reset-btn").addEventListener("click", function(){
-    $("reset-confirm").classList.add("show");
-    $("reset-btn").style.display = "none";
+  /* ---------- reset progress (grown-ups) ---------- */
+  var toastTimer = null;
+  function showToast(text){
+    var t = $("toast");
+    t.textContent = text;
+    t.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+  }
+  function openReset(){
+    $("reset-overlay").classList.add("show");
+    $("reset-no").focus();
+  }
+  function closeReset(){
+    $("reset-overlay").classList.remove("show");
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-reset-open]"), function(btn){
+    btn.addEventListener("click", openReset);
   });
-  $("reset-no").addEventListener("click", function(){
-    $("reset-confirm").classList.remove("show");
-    $("reset-btn").style.display = "";
+  $("reset-no").addEventListener("click", closeReset);
+  $("reset-overlay").addEventListener("click", function(e){
+    if (e.target === $("reset-overlay")) closeReset();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && $("reset-overlay").classList.contains("show")) closeReset();
   });
   $("reset-yes").addEventListener("click", function(){
     progress = { done3:[], done4:[], count3:0, count4:0, queue3:null, queue4:null };
+    game = null;
     save();
-    $("reset-confirm").classList.remove("show");
-    $("reset-btn").style.display = "";
-    renderBadges(); renderHome();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    $("overlay").classList.remove("show");
+    closeReset();
+    renderHome();
+    renderBadges();
+    showToast("Progress reset — fresh start!");
   });
 
   renderHome();
