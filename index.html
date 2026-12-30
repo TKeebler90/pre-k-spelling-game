@@ -323,7 +323,7 @@
     </div>
 
     <h1 class="greeting">Let&rsquo;s Spell! <span class="wave" aria-hidden="true">👋</span></h1>
-    <p class="subtitle">Tap a card and spell the picture word.</p>
+    <p class="subtitle">100+ words in each card — spell as many as you like!</p>
 
     <div class="next-badge" id="next-badge-card"></div>
 
@@ -456,43 +456,46 @@
 (function(){
   "use strict";
 
-  var WORDS = {
-    3: [
-      {word:"CAT", emoji:"🐱"}, {word:"DOG", emoji:"🐶"}, {word:"SUN", emoji:"☀️"},
-      {word:"PIG", emoji:"🐷"}, {word:"BUS", emoji:"🚌"}, {word:"EGG", emoji:"🥚"},
-      {word:"BEE", emoji:"🐝"}, {word:"COW", emoji:"🐮"}, {word:"FOX", emoji:"🦊"},
-      {word:"ANT", emoji:"🐜"}, {word:"OWL", emoji:"🦉"}, {word:"HAT", emoji:"🎩"}
-    ],
-    4: [
-      {word:"FISH", emoji:"🐟"}, {word:"FROG", emoji:"🐸"}, {word:"CAKE", emoji:"🍰"},
-      {word:"DUCK", emoji:"🦆"}, {word:"BEAR", emoji:"🐻"}, {word:"STAR", emoji:"⭐"},
-      {word:"BIRD", emoji:"🐦"}, {word:"LION", emoji:"🦁"}, {word:"MOON", emoji:"🌙"},
-      {word:"BOAT", emoji:"⛵"}, {word:"TREE", emoji:"🌳"}, {word:"BALL", emoji:"⚽"}
-    ]
+  var WORD_BANK = {
+    3: "CAT:🐱 DOG:🐶 SUN:☀️ PIG:🐷 BUS:🚌 EGG:🥚 BEE:🐝 COW:🐮 FOX:🦊 ANT:🐜 OWL:🦉 HAT:🎩 BAT:🦇 BED:🛏️ BUG:🐛 CAR:🚗 CAP:🧢 HEN:🐔 RAT:🐀 MAP:🗺️ PEN:🖊️ BOX:📦 BAG:🛍️ POT:🍲 PAN:🍳 JAR:🫙 KEY:🔑 LOG:🪵 NUT:🥜 PEA:🫛 PIE:🥧 ICE:🧊 EYE:👁️ EAR:👂 ARM:💪 LEG:🦵 LIP:👄 WEB:🕸️ VAN:🚐 JET:✈️ APE:🦍 RAM:🐏 HOG:🐗 YAM:🍠 TEA:🍵 AXE:🪓 SAW:🪚 BOW:🎀 TIE:👔 BIN:🗑️ CAN:🥫 JUG:🏺 MUG:☕️ TUB:🛁 TAP:🚰 PIN:📌 SKI:🎿 TOY:🧸 SEA:🌊 BUD:🌱 DEW:💧 FOG:🌫️ RIB:🦴 MOM:👩‍👧 DAD:👨‍👦 BOY:👦 MAN:👨 KID:🧒 RUN:🏃 DIG:⛏️ HUG:🤗 CRY:😢 NAP:😴 EAT:🍽️ SIP:🥤 WIN:🏆 FIX:🔧 SEW:🧵 CUT:✂️ MIX:🥣 RED:🟥 ONE:1️⃣ TWO:2️⃣ SIX:6️⃣ TEN:🔟 NET:🥅 ART:🎨 GEM:💎 FAN:🪭 PAW:🐾 HUT:🛖 HAY:🌾 BOA:🐍 FLY:🪰 KOI:🐠 SKY:🌤️ DAY:🌅 WET:💦 SAD:😞 ELF:🧝 UFO:🛸 GAS:⛽ OIL:🛢️ INN:🏨 GYM:🏋️ MIC:🎤 TAN:🟫 DOT:🔴",
+    4: "FISH:🐟 FROG:🐸 CAKE:🍰 DUCK:🦆 BEAR:🐻 STAR:⭐ BIRD:🐦 LION:🦁 MOON:🌙 BOAT:⛵ TREE:🌳 BALL:⚽ WOLF:🐺 DEER:🦌 GOAT:🐐 LAMB:🐑 PONY:🐴 CRAB:🦀 SEAL:🦭 SWAN:🦢 DOVE:🕊️ CROW:🐦‍⬛ MULE:🫏 BULL:🐂 DODO:🦤 WORM:🪱 MILK:🥛 RICE:🍚 CORN:🌽 BEAN:🫘 PEAR:🍐 KIWI:🥝 TACO:🌮 SALT:🧂 LEAF:🍃 ROSE:🌹 PALM:🌴 PINE:🌲 RAIN:🌧️ SNOW:❄️ WIND:💨 FIRE:🔥 ROCK:🪨 HILL:⛰️ DAWN:🌄 DUSK:🌇 NOON:🕛 BOOK:📖 PAGE:📄 GAME:🎮 DICE:🎲 CARD:🃏 KITE:🪁 YOYO:🪀 BELL:🔔 DRUM:🥁 SONG:🎵 FLAG:🚩 SIGN:🪧 DOOR:🚪 HOME:🏡 TENT:⛺ CITY:🌆 TOWN:🏘️ ROAD:🛣️ MALL:🏬 BANK:🏦 MAIL:✉️ SHOW:🎭 DOLL:🪆 RING:💍 COAT:🧥 VEST:🦺 SOCK:🧦 SHOE:👟 BOOT:👢 MITT:🧤 WAND:🪄 HOOK:🪝 TRAP:🪤 NEST:🪺 HOLE:🕳️ WALL:🧱 HAND:✋ FACE:😀 NOSE:👃 EYES:👀 WING:🪽 WALK:🚶 SWIM:🏊 SLED:🛷 BIKE:🚲 TAXI:🚕 TRAM:🚊 SHIP:🚢 CART:🛒 KING:👑 HERO:🦸 CHEF:👩‍🍳 KISS:😘 WAVE:👋 CLAP:👏 SOAP:🧼 COMB:🪮 LOCK:🔒 PINK:🩷 BLUE:🟦 GRAY:🩶 FOUR:4️⃣ FIVE:5️⃣ NINE:9️⃣ ZERO:0️⃣ BULB:💡 PLUG:🔌 COIN:🪙 GIFT:🎁 SOFA:🛋️ SURF:🏄 HERB:🌿"
   };
+  var WORDS = {};
+  [3,4].forEach(function(n){
+    WORDS[n] = WORD_BANK[n].split(" ").map(function(s){
+      var p = s.split(":"); return {word:p[0], emoji:p[1]};
+    });
+  });
   var TILE_COLORS = ["#ff6b6b","#12b5a5","#7c5cff","#ff9f1c","#ff8fab","#2f9eef","#2fbf71"];
   var PRAISE = ["Great job!","You did it!","Super spelling!","Wow, amazing!","Hooray!"];
   var ENCOURAGE = ["Try again — you can do it!","Almost! Look at the letters.","Good trying! Pick another letter.","You’ve got this! Try once more."];
 
   var BADGES = [
-    {id:"first",    emoji:"🌟", name:"First Word",        desc:"Spell your very first word",      metric:"total", target:1},
-    {id:"starter",  emoji:"🚀", name:"Super Starter",     desc:"Spell 5 words",                   metric:"total", target:5},
-    {id:"star3",    emoji:"⭐", name:"3-Letter Star",     desc:"Spell 6 three-letter words",      metric:"three", target:6},
-    {id:"star4",    emoji:"🌈", name:"4-Letter Star",     desc:"Spell 6 four-letter words",       metric:"four",  target:6},
-    {id:"wizard",   emoji:"🪄", name:"Word Wizard",       desc:"Spell 12 words",                  metric:"total", target:12},
-    {id:"champ3",   emoji:"🏆", name:"3-Letter Champion", desc:"Spell every 3-letter word",       metric:"three", target:12},
-    {id:"champ4",   emoji:"👑", name:"4-Letter Champion", desc:"Spell every 4-letter word",       metric:"four",  target:12},
-    {id:"super",    emoji:"🎓", name:"Super Speller",     desc:"Spell all 24 words!",             metric:"total", target:24}
+    {id:"three10",  emoji:"🌱", name:"3-Letter Explorer", desc:"Spell 10 three-letter words",  metric:"three", target:10},
+    {id:"four10",   emoji:"🌈", name:"4-Letter Explorer", desc:"Spell 10 four-letter words",   metric:"four",  target:10},
+    {id:"three25",  emoji:"⭐", name:"3-Letter Star",     desc:"Spell 25 three-letter words",  metric:"three", target:25},
+    {id:"four25",   emoji:"🌟", name:"4-Letter Star",     desc:"Spell 25 four-letter words",   metric:"four",  target:25},
+    {id:"three50",  emoji:"🦸", name:"3-Letter Hero",     desc:"Spell 50 three-letter words",  metric:"three", target:50},
+    {id:"four50",   emoji:"🚀", name:"4-Letter Hero",     desc:"Spell 50 four-letter words",   metric:"four",  target:50},
+    {id:"three100", emoji:"👑", name:"3-Letter Legend",   desc:"Spell 100 three-letter words", metric:"three", target:100},
+    {id:"four100",  emoji:"🏆", name:"4-Letter Legend",   desc:"Spell 100 four-letter words",  metric:"four",  target:100}
   ];
 
   /* ---------- saved progress (on this device) ---------- */
   var STORE_KEY = "prek-spelling-v1";
-  var progress = { done3:[], done4:[] };
+  var progress = { done3:[], done4:[], count3:0, count4:0, queue3:null, queue4:null };
   try {
     var raw = window.localStorage.getItem(STORE_KEY);
     if (raw) {
       var parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.done3) && Array.isArray(parsed.done4)) progress = parsed;
+      if (parsed && Array.isArray(parsed.done3) && Array.isArray(parsed.done4)) {
+        progress.done3 = parsed.done3;
+        progress.done4 = parsed.done4;
+        progress.count3 = Math.max(parsed.count3 || 0, parsed.done3.length);
+        progress.count4 = Math.max(parsed.count4 || 0, parsed.done4.length);
+        progress.queue3 = Array.isArray(parsed.queue3) ? parsed.queue3 : null;
+        progress.queue4 = Array.isArray(parsed.queue4) ? parsed.queue4 : null;
+      }
     }
   } catch(e) {}
   function save(){
@@ -500,22 +503,23 @@
   }
 
   function counts(){
-    return {
-      three: progress.done3.length,
-      four: progress.done4.length,
-      total: progress.done3.length + progress.done4.length
-    };
+    var three = Math.max(progress.count3 || 0, progress.done3.length);
+    var four = Math.max(progress.count4 || 0, progress.done4.length);
+    return { three: three, four: four, total: three + four };
   }
   function earnedBadges(){
     var c = counts();
     return BADGES.filter(function(b){ return c[b.metric] >= b.target; });
   }
   function nextBadge(){
-    var c = counts();
-    for (var i=0;i<BADGES.length;i++){
-      if (c[BADGES[i].metric] < BADGES[i].target) return BADGES[i];
-    }
-    return null;
+    var c = counts(), best = null, bestPct = -1;
+    BADGES.forEach(function(b){
+      if (c[b.metric] < b.target) {
+        var pct = c[b.metric] / b.target;
+        if (pct > bestPct) { bestPct = pct; best = b; }
+      }
+    });
+    return best;
   }
 
   /* ---------- helpers ---------- */
@@ -630,9 +634,9 @@
     if (!nb){
       return '<span class="nb-icon" aria-hidden="true">🎓</span>' +
         '<div class="nb-body"><div class="nb-label">Amazing!</div>' +
-        '<div class="nb-name">You earned every badge!</div>' +
+        '<div class="nb-name">You earned every badge — keep spelling!</div>' +
         '<div class="bar"><div style="width:100%"></div></div></div>' +
-        '<span class="nb-count">24/24</span>';
+        '<span class="nb-count">' + c.total + ' stars</span>';
     }
     var cur = c[nb.metric];
     var pct = Math.round(cur / nb.target * 100);
@@ -651,10 +655,10 @@
     $("next-badge-card").innerHTML = nextBadgeHTML();
     [3,4].forEach(function(n){
       var done = n === 3 ? c.three : c.four;
-      $("meta-"+n).innerHTML = STAR_SVG + done + " of 12 words spelled";
+      $("meta-"+n).innerHTML = STAR_SVG + done + " words spelled \u00b7 100+ words";
       var bar = $("bar-"+n);
-      bar.style.cssText = "display:block;height:100%;border-radius:999px;width:" + Math.round(done/12*100) + "%;transition:width .7s cubic-bezier(.34,1.4,.64,1)";
-      $("ribbon-"+n).hidden = done < 12;
+      bar.style.cssText = "display:block;height:100%;border-radius:999px;width:" + Math.min(done,100) + "%;transition:width .7s cubic-bezier(.34,1.4,.64,1)";
+      $("ribbon-"+n).hidden = true;
     });
   }
 
@@ -677,18 +681,32 @@
   /* ---------- game state ---------- */
   var game = null; /* {len, queue, idx, current, pos, mistakes, tileEls} */
 
+  function saveQueue(){
+    if (!game) return;
+    progress["queue" + game.len] = game.queue.map(function(w){ return w.word; });
+  }
+  function getQueue(len){
+    var saved = progress["queue" + len], byWord = {};
+    WORDS[len].forEach(function(w){ byWord[w.word] = w; });
+    if (Array.isArray(saved) && saved.length) {
+      var seen = {}, q = [];
+      saved.forEach(function(word){
+        if (byWord[word] && !seen[word]) { seen[word] = true; q.push(byWord[word]); }
+      });
+      if (q.length) return q;
+    }
+    return shuffle(WORDS[len]);
+  }
   function startSection(len){
     ensureAudio();
-    var doneList = len === 3 ? progress.done3 : progress.done4;
-    var fresh = shuffle(WORDS[len].filter(function(w){ return doneList.indexOf(w.word) === -1; }));
-    var replay = shuffle(WORDS[len].filter(function(w){ return doneList.indexOf(w.word) !== -1; }));
-    game = { len: len, queue: fresh.concat(replay), idx: 0 };
+    game = { len: len, queue: getQueue(len) };
+    saveQueue(); save();
     show("game");
     loadWord();
   }
 
   function loadWord(){
-    var item = game.queue[game.idx % game.queue.length];
+    var item = game.queue[0];
     game.current = item;
     game.pos = 0;
     game.mistakes = 0;
@@ -698,8 +716,14 @@
     var c = counts();
     var doneInSection = game.len === 3 ? c.three : c.four;
     $("gp-title").textContent = game.len + "-Letter Words";
-    $("gp-count").textContent = doneInSection + " of 12 spelled";
-    $("gp-bar").style.width = Math.round(doneInSection/12*100) + "%";
+    $("gp-count").textContent = doneInSection + " words spelled \u00b7 endless";
+    var th = [10,25,50,100], prev = 0, next = 100;
+    for (var ti = 0; ti < th.length; ti++) {
+      if (doneInSection < th[ti]) { next = th[ti]; break; }
+      prev = th[ti];
+    }
+    $("gp-bar").style.width = (doneInSection >= 100 ? 100 :
+      Math.round((doneInSection - prev) / (next - prev) * 100)) + "%";
     $("game-stars").innerHTML = STAR_SVG + c.total;
     $("game-stars").setAttribute("aria-label", c.total + " stars earned");
 
@@ -801,29 +825,32 @@
     var doneList = game.len === 3 ? progress.done3 : progress.done4;
     var isNew = doneList.indexOf(word) === -1;
     var badgesBefore = earnedBadges().map(function(b){ return b.id; });
-    if (isNew){
-      doneList.push(word);
-      save();
+    if (game.len === 3) progress.count3 = counts().three + 1;
+    else progress.count4 = counts().four + 1;
+    if (isNew) doneList.push(word);
+    game.queue.shift();
+    if (!game.queue.length) {
+      game.queue = shuffle(WORDS[game.len]);
+      if (game.queue.length > 1 && game.queue[0].word === word) {
+        var t = game.queue[0]; game.queue[0] = game.queue[1]; game.queue[1] = t;
+      }
     }
+    saveQueue(); save();
     var newBadges = earnedBadges().filter(function(b){ return badgesBefore.indexOf(b.id) === -1; });
-    var sectionDone = doneList.length >= 12;
     var c = counts();
 
     soundWin();
-    burst(sectionDone || newBadges.length > 0);
+    burst(newBadges.length > 0);
     if (newBadges.length) setTimeout(soundBadge, 550);
 
-    $("c-emoji").textContent = sectionDone && isNew ? "🏆" : game.current.emoji;
-    $("c-title").textContent = sectionDone && isNew
-      ? "You finished all " + game.len + "-letter words!"
-      : pick(PRAISE);
+    $("c-emoji").textContent = game.current.emoji;
+    $("c-title").textContent = pick(PRAISE);
     var colors = shuffle(TILE_COLORS);
     $("c-word").innerHTML = word.split("").map(function(l, i){
       return '<span class="mini-tile" style="background:' + colors[i % colors.length] + '">' + l + '</span>';
     }).join("");
-    $("c-star").innerHTML = STAR_SVG + (isNew
-      ? "<span>You earned a star! " + c.total + " total</span>"
-      : "<span>Great spelling again! " + c.total + " stars</span>");
+    $("c-star").innerHTML = STAR_SVG +
+      "<span>You earned a star! " + c.total + " total</span>";
 
     if (newBadges.length){
       var b = newBadges[newBadges.length - 1];
@@ -835,7 +862,7 @@
     }
 
     var spelled = word.split("").join(". ") + ". " + word.charAt(0) + word.slice(1).toLowerCase() + "!";
-    speak((sectionDone && isNew ? "Wow! You finished them all! " : pick(PRAISE) + " ") + spelled, 0.85);
+    speak(pick(PRAISE) + " " + spelled, 0.85);
 
     $("overlay").classList.add("show");
     $("c-next").focus();
@@ -843,15 +870,6 @@
 
   function nextWord(){
     $("overlay").classList.remove("show");
-    game.idx++;
-    if (game.idx >= game.queue.length){
-      /* reshuffle for another round, fresh words first */
-      var doneList = game.len === 3 ? progress.done3 : progress.done4;
-      var fresh = shuffle(WORDS[game.len].filter(function(w){ return doneList.indexOf(w.word) === -1; }));
-      var replay = shuffle(WORDS[game.len].filter(function(w){ return doneList.indexOf(w.word) !== -1; }));
-      game.queue = fresh.concat(replay);
-      game.idx = 0;
-    }
     loadWord();
   }
 
@@ -878,8 +896,8 @@
   $("skip-btn").addEventListener("click", function(){
     if (!game) return;
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    game.idx++;
-    if (game.idx >= game.queue.length) game.idx = 0;
+    if (game.queue.length > 1) game.queue.push(game.queue.shift());
+    saveQueue(); save();
     loadWord();
   });
   $("c-next").addEventListener("click", nextWord);
@@ -901,7 +919,7 @@
     $("reset-btn").style.display = "";
   });
   $("reset-yes").addEventListener("click", function(){
-    progress = { done3:[], done4:[] };
+    progress = { done3:[], done4:[], count3:0, count4:0, queue3:null, queue4:null };
     save();
     $("reset-confirm").classList.remove("show");
     $("reset-btn").style.display = "";
