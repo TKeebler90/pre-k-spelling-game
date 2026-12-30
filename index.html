@@ -590,7 +590,7 @@
     try {
       window.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text);
-      u.rate = rate || 0.82;
+      u.rate = rate || 0.7;
       u.pitch = 1.12;
       if (voice) u.voice = voice;
       window.speechSynthesis.speak(u);
@@ -836,7 +836,7 @@
       slot.style.background = tile.style.background;
       slot.setAttribute("aria-label", "Letter " + needed);
       soundCorrect(game.pos);
-      speak(needed, 0.9);
+      speak(needed, 0.72);
       game.pos++;
       game.mistakesAtPos = 0;
       if (game.pos >= game.current.word.length){
@@ -901,7 +901,7 @@
     }
 
     var spelled = word.split("").join(". ") + ". " + word.charAt(0) + word.slice(1).toLowerCase() + "!";
-    speak(pick(PRAISE) + " " + spelled, 0.85);
+    speak(pick(PRAISE) + " " + spelled, 0.7);
 
     $("overlay").classList.add("show");
     $("c-next").focus();
@@ -924,7 +924,7 @@
   $("hear-btn").addEventListener("click", function(){
     ensureAudio();
     $("hear-btn").classList.remove("pulse");
-    if (game) speak(game.current.word.charAt(0) + game.current.word.slice(1).toLowerCase(), 0.78);
+    if (game) speak(game.current.word.charAt(0) + game.current.word.slice(1).toLowerCase(), 0.65);
   });
   $("hint-btn").addEventListener("click", function(){
     if (!game || game.finished) return;
@@ -943,7 +943,7 @@
   $("c-hear").addEventListener("click", function(){
     if (!game) return;
     var w = game.current.word;
-    speak(w.split("").join(". ") + ". " + w.charAt(0) + w.slice(1).toLowerCase() + "!", 0.82);
+    speak(w.split("").join(". ") + ". " + w.charAt(0) + w.slice(1).toLowerCase() + "!", 0.68);
   });
   $("c-home").addEventListener("click", function(){
     $("overlay").classList.remove("show");
