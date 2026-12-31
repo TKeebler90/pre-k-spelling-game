@@ -99,6 +99,74 @@
   .segmented button:active{transform:scale(.97);}
   .segmented button.active{background:var(--purple);color:#fff;box-shadow:0 4px 0 var(--purple-dark);}
 
+  /* ---------- voice picker ---------- */
+  .voice-panel{
+    background:var(--card);border-radius:24px;margin-bottom:22px;
+    box-shadow:0 5px 0 var(--shadow);overflow:hidden;
+  }
+  .voice-head{
+    display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+    padding:14px 16px;min-height:68px;
+  }
+  .voice-head-icon{
+    width:46px;height:46px;border-radius:50%;flex:none;
+    background:var(--purple);color:#fff;box-shadow:0 4px 0 var(--purple-dark);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .voice-head-icon svg{width:25px;height:25px;}
+  .voice-head-text{flex:1;min-width:0;}
+  .voice-head-title{font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:22px;line-height:1.1;}
+  .voice-head-sub{font-size:14.5px;font-weight:800;color:var(--ink-soft);line-height:1.3;}
+  .voice-head-pill{
+    display:inline-flex;align-items:center;gap:6px;flex:none;
+    background:var(--card-soft);border-radius:999px;padding:10px 15px;
+    font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:16px;line-height:1;
+  }
+  .voice-chevron{width:17px;height:17px;transition:transform .2s ease;}
+  .voice-panel.open .voice-chevron{transform:rotate(180deg);}
+  .voice-body{padding:2px 14px 16px;}
+  .voice-body[hidden]{display:none;}
+  .voice-note{margin:2px 4px 13px;font-size:14.5px;font-weight:800;color:var(--ink-soft);line-height:1.4;}
+  .voice-list{display:grid;gap:10px;}
+  .voice-list > *{min-width:0;}
+  .voice-row{
+    display:flex;align-items:center;gap:10px;min-width:0;
+    background:var(--card-soft);border:2px solid transparent;border-radius:18px;
+    padding:7px 8px 7px 14px;min-height:62px;
+  }
+  .voice-row.selected{border-color:var(--purple);background:rgba(124,92,255,.13);}
+  .voice-main{flex:1;min-width:0;text-align:left;padding:5px 0;min-height:48px;}
+  .voice-name{
+    font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:19px;line-height:1.15;
+    overflow-wrap:break-word;
+  }
+  .voice-sub{font-size:13.5px;font-weight:800;color:var(--ink-soft);line-height:1.3;overflow-wrap:break-word;}
+  .voice-check{
+    width:28px;height:28px;border-radius:50%;flex:none;
+    background:var(--good);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;transform:scale(.6);transition:opacity .15s ease,transform .15s ease;
+  }
+  .voice-row.selected .voice-check{opacity:1;transform:scale(1);}
+  .voice-check svg{width:16px;height:16px;}
+  .voice-preview{
+    display:inline-flex;align-items:center;gap:6px;flex:none;
+    background:var(--sunny);color:#6b4a00;border-radius:999px;
+    padding:12px 14px;min-height:48px;
+    font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:16.5px;line-height:1;
+    box-shadow:0 4px 0 var(--sunny-dark);transition:transform .12s ease;
+  }
+  .voice-preview:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sunny-dark);}
+  .voice-preview svg{width:19px;height:19px;}
+  .voice-empty{margin:4px;font-size:15.5px;font-weight:800;color:var(--ink-soft);line-height:1.45;}
+  .voice-more{
+    display:flex;align-items:center;justify-content:center;width:100%;
+    margin-top:12px;padding:13px 18px;min-height:52px;border-radius:999px;
+    background:var(--card-soft);
+    font-family:"Baloo 2","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;font-weight:800;font-size:17px;line-height:1;
+  }
+  .voice-more[hidden]{display:none;}
+
   /* ---------- next badge progress ---------- */
   .next-badge{
     background:var(--card);border-radius:24px;padding:16px 20px 18px;margin-bottom:22px;
@@ -392,6 +460,26 @@
       <div class="segmented" role="group" aria-labelledby="style-label">
         <button id="style-emoji" aria-pressed="true"><span class="seg-icon" aria-hidden="true">😀</span> Emoji</button>
         <button id="style-photo" aria-pressed="false"><span class="seg-icon" aria-hidden="true">📷</span> Real photos</button>
+      </div>
+    </div>
+
+    <div class="voice-panel" id="voice-panel">
+      <button class="voice-head" id="voice-toggle" aria-expanded="false" aria-controls="voice-body">
+        <span class="voice-head-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4Z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </span>
+        <span class="voice-head-text">
+          <span class="voice-head-title">Voice</span>
+          <span class="voice-head-sub" id="voice-current" style="display:block">Automatic (best voice)</span>
+        </span>
+        <span class="voice-head-pill"><span id="voice-toggle-label">Preview</span>
+          <svg class="voice-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9.5l7 7 7-7"/></svg>
+        </span>
+      </button>
+      <div class="voice-body" id="voice-body" hidden>
+        <p class="voice-note">Best voices first. Tap <strong>Preview</strong> to hear one, tap its name to use it in the game.</p>
+        <div class="voice-list" id="voice-list"></div>
+        <button class="voice-more" id="voice-more" hidden></button>
       </div>
     </div>
 
@@ -966,7 +1054,16 @@
      English voice exists at all, leave voice null and let the browser
      default handle the en-US utterance rather than forcing a foreign
      voice to read English. */
-  var voice = null;
+  var voice = null; /* the voice game speech actually uses right now */
+  /* A grown-up can override the automatic pick in the Voice panel.
+     Stored by voiceURI (plus name/lang as a fallback match) so the
+     choice survives reloads; null means Automatic. */
+  var VOICE_KEY = "prek-spelling-voice-v1";
+  var voiceChoice = null;
+  try {
+    var savedVoice = JSON.parse(window.localStorage.getItem(VOICE_KEY) || "null");
+    if (savedVoice && (savedVoice.uri || savedVoice.name)) voiceChoice = savedVoice;
+  } catch(e) {}
   function voiceScore(v){
     var lang = (v.lang || "").toLowerCase().replace(/_/g, "-");
     if (lang.indexOf("en") !== 0) return -Infinity;
@@ -992,22 +1089,230 @@
     if (/\b(fred|albert|zarvox|trinoids|bells|boing|bubbles|cellos|deranged|hysterical|whisper|bahh|jester|organ|wobble|bad news|good news|pipe organ|superstar)\b/.test(name)) score -= 120;
     return score;
   }
-  function loadVoice(){
-    if (!("speechSynthesis" in window)) return;
-    var best = null, bestScore = -Infinity;
+  /* The device's English voices, best-scored first — novelty and
+     compact voices sink to the bottom of the list on their own. */
+  function englishVoices(){
+    if (!("speechSynthesis" in window)) return [];
+    var seen = {}, list = [];
     window.speechSynthesis.getVoices().forEach(function(v){
       var s = voiceScore(v);
-      if (s > bestScore) { bestScore = s; best = v; }
+      if (s === -Infinity) return;
+      var key = (v.voiceURI || "") + "|" + (v.name || "") + "|" + (v.lang || "");
+      if (seen[key]) return;
+      seen[key] = true;
+      list.push({ voice: v, score: s });
     });
-    voice = best;
+    list.sort(function(a, b){
+      if (b.score !== a.score) return b.score - a.score;
+      return (a.voice.name || "").localeCompare(b.voice.name || "");
+    });
+    return list.map(function(entry){ return entry.voice; });
   }
+  function findChosenVoice(list){
+    if (!voiceChoice) return null;
+    var byName = null;
+    for (var i = 0; i < list.length; i++){
+      if (voiceChoice.uri && list[i].voiceURI === voiceChoice.uri) return list[i];
+      if (voiceChoice.name && list[i].name === voiceChoice.name &&
+          (!voiceChoice.lang || list[i].lang === voiceChoice.lang)) byName = list[i];
+    }
+    return byName;
+  }
+  function loadVoice(){
+    if (!("speechSynthesis" in window)) { voice = null; return; }
+    var list = englishVoices();
+    /* A chosen voice that hasn't loaded yet (or was removed from the
+       device) falls back to Automatic for now; the stored choice is
+       kept, so it takes over again if the voice reappears. */
+    voice = findChosenVoice(list) || list[0] || null;
+  }
+
+  /* ---------- voice picker (home screen) ---------- */
+  var VOICE_TOP_COUNT = 8; /* best voices shown before "Show all" */
+  var voicePanelOpen = false;
+  var voiceShowAll = false;
+  var SPEAKER_SVG = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4Z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>';
+
+  function voiceDisplayName(v){
+    var name = (v && v.name) || "Voice";
+    /* Tidy the long platform names ("Microsoft Aria Online (Natural) -
+       English (United States)") down to the part a person recognizes;
+       the full name stays in the row's title/aria-label. */
+    name = name.replace(/\s+-\s+English\b.*$/i, "")
+               .replace(/\s+Online\s*\(Natural\)\s*$/i, "")
+               .replace(/^Microsoft\s+/i, "");
+    return name.trim() || ((v && v.name) || "Voice");
+  }
+  function voiceLangLabel(lang){
+    var labels = {
+      "en-us":"English (US)", "en-gb":"English (UK)", "en-au":"English (Australia)",
+      "en-ca":"English (Canada)", "en-ie":"English (Ireland)", "en-nz":"English (New Zealand)",
+      "en-in":"English (India)", "en-za":"English (South Africa)"
+    };
+    var key = (lang || "").toLowerCase().replace(/_/g, "-");
+    return labels[key] || (key.indexOf("en") === 0 ? "English" : (lang || ""));
+  }
+  function voiceTags(v){
+    var name = ((v.name || "") + " " + (v.voiceURI || "")).toLowerCase();
+    var tags = [];
+    if (/premium/.test(name)) tags.push("Premium");
+    else if (/enhanced/.test(name)) tags.push("Enhanced");
+    else if (/neural|natural/.test(name)) tags.push("Natural");
+    else if (/siri/.test(name)) tags.push("Siri");
+    if (/compact/.test(name)) tags.push("Compact");
+    if (/\b(fred|albert|zarvox|trinoids|bells|boing|bubbles|cellos|deranged|hysterical|whisper|bahh|jester|organ|wobble|bad news|good news|pipe organ|superstar)\b/.test(name)) tags.push("Novelty");
+    return tags;
+  }
+  function previewVoice(v){
+    /* Same settings the game speaks with: natural pitch, Hear-it rate.
+       speakParts cancels whatever is playing first, so previews and
+       game speech never stack. Previewing never changes the selection. */
+    speakParts([{
+      text: "Dog. D, O, G. Great job!", rate: 0.72,
+      voice: v || null, forceVoice: true
+    }]);
+  }
+  function selectVoice(choice){
+    voiceChoice = choice;
+    try {
+      if (choice) window.localStorage.setItem(VOICE_KEY, JSON.stringify(choice));
+      else window.localStorage.removeItem(VOICE_KEY);
+    } catch(e) {}
+    loadVoice();
+    renderVoicePicker();
+  }
+  function makeVoiceRow(title, sub, fullName, selected, onSelect, onPreview){
+    var row = document.createElement("div");
+    row.className = "voice-row" + (selected ? " selected" : "");
+    var main = document.createElement("button");
+    main.className = "voice-main";
+    main.setAttribute("aria-pressed", selected ? "true" : "false");
+    main.setAttribute("aria-label", "Use voice " + fullName);
+    if (fullName !== title) main.title = fullName;
+    var nameEl = document.createElement("span");
+    nameEl.className = "voice-name";
+    nameEl.style.display = "block";
+    nameEl.textContent = title;
+    var subEl = document.createElement("span");
+    subEl.className = "voice-sub";
+    subEl.style.display = "block";
+    subEl.textContent = sub;
+    main.appendChild(nameEl);
+    main.appendChild(subEl);
+    main.addEventListener("click", onSelect);
+    var check = document.createElement("span");
+    check.className = "voice-check";
+    check.setAttribute("aria-hidden", "true");
+    check.innerHTML = CHECK_SVG;
+    var preview = document.createElement("button");
+    preview.className = "voice-preview";
+    preview.setAttribute("aria-label", "Preview voice " + fullName);
+    preview.innerHTML = SPEAKER_SVG;
+    preview.appendChild(document.createTextNode("Preview"));
+    preview.addEventListener("click", onPreview);
+    row.appendChild(main);
+    row.appendChild(check);
+    row.appendChild(preview);
+    return row;
+  }
+  function renderVoicePicker(){
+    var listEl = $("voice-list");
+    if (!listEl) return;
+    var list = englishVoices();
+    var automatic = list[0] || null;
+    var chosen = findChosenVoice(list);
+    var current = $("voice-current");
+    if (voiceChoice) {
+      current.textContent = voiceDisplayName(chosen || voiceChoice) +
+        (chosen || !list.length ? "" : " (not on this device — using Automatic)");
+    } else {
+      current.textContent = automatic
+        ? "Automatic · " + voiceDisplayName(automatic)
+        : "Automatic (best voice)";
+    }
+    listEl.innerHTML = "";
+    listEl.appendChild(makeVoiceRow(
+      "Automatic (best voice)",
+      automatic ? "Right now: " + voiceDisplayName(automatic) : "Uses your device's best English voice",
+      "Automatic (best voice)",
+      !voiceChoice,
+      function(){ selectVoice(null); },
+      function(){
+        var fresh = englishVoices();
+        previewVoice(fresh[0] || null);
+      }
+    ));
+    if (!("speechSynthesis" in window)) {
+      var noSpeech = document.createElement("p");
+      noSpeech.className = "voice-empty";
+      noSpeech.textContent = "This device doesn't offer spoken voices, so the game stays quiet here.";
+      listEl.appendChild(noSpeech);
+    } else if (!list.length) {
+      var loading = document.createElement("p");
+      loading.className = "voice-empty";
+      loading.textContent = "Loading your device's voices… If none appear, the game will use the device's default voice.";
+      listEl.appendChild(loading);
+    } else {
+      var visible = voiceShowAll ? list : list.slice(0, VOICE_TOP_COUNT);
+      /* Keep the chosen voice visible even if it ranks below the cut. */
+      if (chosen && visible.indexOf(chosen) === -1) visible = visible.concat([chosen]);
+      visible.forEach(function(v){
+        var isChosen = !!chosen && v === chosen;
+        var sub = voiceLangLabel(v.lang);
+        var tags = voiceTags(v);
+        if (tags.length) sub += " · " + tags.join(" · ");
+        if (v === automatic && !voiceChoice) sub += " · in use";
+        listEl.appendChild(makeVoiceRow(
+          voiceDisplayName(v), sub, v.name || voiceDisplayName(v), isChosen,
+          function(){
+            selectVoice({ uri: v.voiceURI || "", name: v.name || "", lang: v.lang || "" });
+          },
+          function(){
+            /* Re-resolve at tap time so the preview uses a fresh voice
+               object even if the list reloaded since rendering. */
+            var fresh = englishVoices().filter(function(c){
+              return (v.voiceURI && c.voiceURI === v.voiceURI) ||
+                     (c.name === v.name && c.lang === v.lang);
+            })[0];
+            previewVoice(fresh || v);
+          }
+        ));
+      });
+    }
+    var more = $("voice-more");
+    if (list.length > VOICE_TOP_COUNT) {
+      more.hidden = false;
+      more.textContent = voiceShowAll
+        ? "Show fewer voices"
+        : "Show all " + list.length + " voices";
+    } else {
+      more.hidden = true;
+    }
+  }
+  $("voice-toggle").addEventListener("click", function(){
+    voicePanelOpen = !voicePanelOpen;
+    $("voice-panel").classList.toggle("open", voicePanelOpen);
+    $("voice-body").hidden = !voicePanelOpen;
+    $("voice-toggle").setAttribute("aria-expanded", voicePanelOpen ? "true" : "false");
+    $("voice-toggle-label").textContent = voicePanelOpen ? "Hide" : "Preview";
+    if (!voicePanelOpen) stopSpeech(); /* closing the panel ends a preview */
+    else renderVoicePicker(); /* voices may have loaded since last open */
+  });
+  $("voice-more").addEventListener("click", function(){
+    voiceShowAll = !voiceShowAll;
+    renderVoicePicker();
+  });
+  renderVoicePicker();
+
   if ("speechSynthesis" in window){
     loadVoice();
     /* Voice lists often arrive asynchronously, especially the good ones. */
+    var onVoicesChanged = function(){ loadVoice(); renderVoicePicker(); };
     if (window.speechSynthesis.addEventListener) {
-      window.speechSynthesis.addEventListener("voiceschanged", loadVoice);
+      window.speechSynthesis.addEventListener("voiceschanged", onVoicesChanged);
     } else {
-      window.speechSynthesis.onvoiceschanged = loadVoice;
+      window.speechSynthesis.onvoiceschanged = onVoicesChanged;
     }
   }
 
@@ -1061,7 +1366,10 @@
           var u = new SpeechSynthesisUtterance(p.text);
           u.rate = p.rate || 0.8;
           u.pitch = 1.0; /* natural pitch; the slower rate keeps it kid-clear */
-          if (voice) { u.voice = voice; u.lang = voice.lang; }
+          /* Voice previews force a specific voice; everything else uses
+             the selected/automatic voice loadVoice() just resolved. */
+          var useVoice = p.forceVoice ? p.voice : voice;
+          if (useVoice) { u.voice = useVoice; u.lang = useVoice.lang; }
           else u.lang = "en-US";
           u.onerror = function(){}; /* "canceled"/"interrupted" are expected */
           synth.speak(u);
