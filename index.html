@@ -958,26 +958,125 @@
   var STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45l-5.8 3.05 1.1-6.45-4.7-4.6 6.5-.95L12 2.6Z" fill="#ffc93c" stroke="#eda90c" stroke-width="1.4" stroke-linejoin="round"/></svg>';
 
   /* ---------- speech ---------- */
+  /* Pick the most natural English voice the device offers instead of
+     whatever happens to be first in the list. Enhanced/premium/neural/
+     natural/Siri/Google voices sound far less robotic than the compact
+     fallback voices, so they win; novelty voices (Fred, Zarvox, …) and
+     compact/eSpeak voices are pushed to the back. en-US first. If no
+     English voice exists at all, leave voice null and let the browser
+     default handle the en-US utterance rather than forcing a foreign
+     voice to read English. */
   var voice = null;
+  function voiceScore(v){
+    var lang = (v.lang || "").toLowerCase().replace(/_/g, "-");
+    if (lang.indexOf("en") !== 0) return -Infinity;
+    var name = ((v.name || "") + " " + (v.voiceURI || "")).toLowerCase();
+    var score = 0;
+    if (lang === "en-us") score += 50;
+    else if (/^en-(gb|au|ca|ie|nz)/.test(lang)) score += 25;
+    else score += 10;
+    if (/premium/.test(name)) score += 90;
+    if (/enhanced/.test(name)) score += 80;
+    if (/neural/.test(name)) score += 80;
+    if (/\bnatural\b/.test(name)) score += 80;
+    if (/siri/.test(name)) score += 70;
+    if (/google us english/.test(name)) score += 70;
+    else if (/google/.test(name)) score += 35;
+    if (/microsoft/.test(name) && /online/.test(name)) score += 50;
+    if (/\b(aria|jenny|ana|guy|emma|brian|joanna|salli|kendra|kimberly|amy|joey|matthew|ivy|justin|kevin|nicole|russell)\b/.test(name)) score += 30;
+    if (/\b(samantha|alex|allison|ava|susan|tom|karen|daniel|moira|fiona|tessa|veena|serena|zira|david|mark|hazel)\b/.test(name)) score += 25;
+    if (v.default) score += 8;
+    if (v.localService) score += 4;
+    if (/compact/.test(name)) score -= 90;
+    if (/espeak|festival|flite/.test(name)) score -= 80;
+    if (/\b(fred|albert|zarvox|trinoids|bells|boing|bubbles|cellos|deranged|hysterical|whisper|bahh|jester|organ|wobble|bad news|good news|pipe organ|superstar)\b/.test(name)) score -= 120;
+    return score;
+  }
   function loadVoice(){
     if (!("speechSynthesis" in window)) return;
-    var vs = window.speechSynthesis.getVoices();
-    voice = vs.filter(function(v){ return /^en[-_]/i.test(v.lang); })[0] || vs[0] || null;
+    var best = null, bestScore = -Infinity;
+    window.speechSynthesis.getVoices().forEach(function(v){
+      var s = voiceScore(v);
+      if (s > bestScore) { bestScore = s; best = v; }
+    });
+    voice = best;
   }
   if ("speechSynthesis" in window){
     loadVoice();
-    window.speechSynthesis.onvoiceschanged = loadVoice;
+    /* Voice lists often arrive asynchronously, especially the good ones. */
+    if (window.speechSynthesis.addEventListener) {
+      window.speechSynthesis.addEventListener("voiceschanged", loadVoice);
+    } else {
+      window.speechSynthesis.onvoiceschanged = loadVoice;
+    }
+  }
+
+  /* One speech "generation" at a time. Every stop/transition bumps the
+     counter and cancels the synthesizer, so a pending utterance from a
+     previous card can never start (or keep playing) over the next one,
+     no matter how fast the buttons are tapped. */
+  var speechSeq = 0;
+  var speechTimer = null;
+  var completeTimer = null; /* final letter -> celebration */
+  var badgeTimer = null;    /* celebration -> badge chime */
+  var activeTones = [];     /* scheduled WebAudio chimes, so they can stop too */
+
+  function stopSpeech(){
+    speechSeq++;
+    if (speechTimer) { clearTimeout(speechTimer); speechTimer = null; }
+    if ("speechSynthesis" in window) {
+      try { window.speechSynthesis.cancel(); } catch(e) {}
+    }
+  }
+  /* Full stop for card/view transitions: speech, any utterance or
+     celebration still waiting on a timer, and any chime already
+     scheduled — nothing from the old card sounds over the new one. */
+  function stopAllAudio(){
+    stopSpeech();
+    if (completeTimer) { clearTimeout(completeTimer); completeTimer = null; }
+    if (badgeTimer) { clearTimeout(badgeTimer); badgeTimer = null; }
+    activeTones.slice().forEach(function(t){
+      try { t.osc.stop(); } catch(e) {}
+      try { t.gain.disconnect(); } catch(e) {}
+    });
+    activeTones = [];
+  }
+
+  function speakParts(parts){
+    if (!("speechSynthesis" in window)) return;
+    parts = parts.filter(function(p){ return p && p.text; });
+    if (!parts.length) return;
+    var seq = ++speechSeq;
+    if (speechTimer) { clearTimeout(speechTimer); speechTimer = null; }
+    var synth = window.speechSynthesis;
+    var wasBusy = false;
+    try { wasBusy = !!(synth.speaking || synth.pending || synth.paused); } catch(e) {}
+    try { synth.cancel(); } catch(e) {}
+    function start(){
+      if (seq !== speechSeq) return; /* superseded or stopped meanwhile */
+      speechTimer = null;
+      loadVoice(); /* catch a better voice that loaded late */
+      parts.forEach(function(p){
+        try {
+          var u = new SpeechSynthesisUtterance(p.text);
+          u.rate = p.rate || 0.8;
+          u.pitch = 1.0; /* natural pitch; the slower rate keeps it kid-clear */
+          if (voice) { u.voice = voice; u.lang = voice.lang; }
+          else u.lang = "en-US";
+          u.onerror = function(){}; /* "canceled"/"interrupted" are expected */
+          synth.speak(u);
+        } catch(e) {}
+      });
+    }
+    /* cancel() is asynchronous on some platforms: speaking in the same
+       tick can stack the new utterance on top of the old one (or drop
+       it). Give a busy synthesizer a beat to actually stop first; the
+       sequence check means rapid taps keep only the latest request. */
+    if (wasBusy) speechTimer = setTimeout(start, 90);
+    else start();
   }
   function speak(text, rate){
-    if (!("speechSynthesis" in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      u.rate = rate || 0.7;
-      u.pitch = 1.12;
-      if (voice) u.voice = voice;
-      window.speechSynthesis.speak(u);
-    } catch(e) {}
+    speakParts([{ text: text, rate: rate }]);
   }
 
   /* ---------- gentle sounds ---------- */
@@ -993,6 +1092,12 @@
     gain.gain.exponentialRampToValueAtTime(vol || 0.14, t + 0.03);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     osc.connect(gain); gain.connect(audioCtx.destination);
+    var entry = { osc: osc, gain: gain };
+    activeTones.push(entry);
+    osc.onended = function(){
+      var i = activeTones.indexOf(entry);
+      if (i !== -1) activeTones.splice(i, 1);
+    };
     osc.start(t); osc.stop(t + dur + 0.05);
   }
   function ensureAudio(){
@@ -1045,6 +1150,7 @@
 
   /* ---------- views ---------- */
   function show(view){
+    stopAllAudio(); /* leaving a view silences whatever it was saying */
     ["home","game","badges"].forEach(function(v){
       $("view-"+v).classList.toggle("active", v === view);
     });
@@ -1134,6 +1240,7 @@
   }
 
   function loadWord(){
+    stopAllAudio(); /* new card: previous word's audio never carries over */
     var item = game.queue[0];
     game.current = item;
     game.pos = 0;
@@ -1224,13 +1331,20 @@
       slot.style.background = tile.style.background;
       slot.setAttribute("aria-label", "Letter " + needed);
       soundCorrect(game.pos);
-      speak(needed, 0.72);
+      speak(needed, 0.8);
       game.pos++;
       game.mistakesAtPos = 0;
       if (game.pos >= game.current.word.length){
         game.finished = true;
         setFeedback(pick(PRAISE), true);
-        setTimeout(completeWord, 650);
+        var finishedItem = game.current;
+        if (completeTimer) clearTimeout(completeTimer);
+        completeTimer = setTimeout(function(){
+          completeTimer = null;
+          /* Skipped/home before the celebration: it must not fire
+             over whatever card is showing now. */
+          if (game && game.current === finishedItem && game.finished) completeWord();
+        }, 650);
       } else {
         game.slotEls[game.pos].classList.add("next");
         setFeedback(pick(["Yes!","That’s it!","Great!","Keep going!"]), true);
@@ -1268,7 +1382,10 @@
 
     soundWin();
     burst(newBadges.length > 0);
-    if (newBadges.length) setTimeout(soundBadge, 550);
+    if (newBadges.length) {
+      if (badgeTimer) clearTimeout(badgeTimer);
+      badgeTimer = setTimeout(function(){ badgeTimer = null; soundBadge(); }, 550);
+    }
 
     $("c-emoji").textContent = game.current.emoji;
     $("c-emoji").classList.remove("hidden");
@@ -1292,7 +1409,8 @@
         img.src = entry.url;
       });
     }
-    $("c-title").textContent = pick(PRAISE);
+    var praise = pick(PRAISE);
+    $("c-title").textContent = praise;
     var colors = shuffle(TILE_COLORS);
     $("c-word").innerHTML = word.split("").map(function(l, i){
       return '<span class="mini-tile" style="background:' + colors[i % colors.length] + '">' + l + '</span>';
@@ -1310,13 +1428,19 @@
     }
 
     var spelled = word.split("").join(". ") + ". " + word.charAt(0) + word.slice(1).toLowerCase() + "!";
-    speak(pick(PRAISE) + " " + spelled, 0.7);
+    /* Praise a touch brisker than the spell-out, both on the slower
+       side so a 4-year-old can follow along. */
+    speakParts([
+      { text: praise, rate: 0.85 },
+      { text: spelled, rate: 0.75 }
+    ]);
 
     $("overlay").classList.add("show");
     $("c-next").focus();
   }
 
   function nextWord(){
+    stopAllAudio(); /* celebration speech stops the instant Next is tapped */
     $("overlay").classList.remove("show");
     loadWord();
   }
@@ -1329,13 +1453,13 @@
   $("open-badges").addEventListener("click", function(){ renderBadges(); show("badges"); });
   $("badges-back").addEventListener("click", function(){ renderHome(); show("home"); });
   $("game-back").addEventListener("click", function(){
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    stopAllAudio();
     renderHome(); show("home");
   });
   $("hear-btn").addEventListener("click", function(){
     ensureAudio();
     $("hear-btn").classList.remove("pulse");
-    if (game) speak(game.current.word.charAt(0) + game.current.word.slice(1).toLowerCase(), 0.65);
+    if (game) speak(game.current.word.charAt(0) + game.current.word.slice(1).toLowerCase() + ".", 0.72);
   });
   $("hint-btn").addEventListener("click", function(){
     if (!game || game.finished) return;
@@ -1345,7 +1469,7 @@
   });
   $("skip-btn").addEventListener("click", function(){
     if (!game) return;
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    stopAllAudio();
     if (game.queue.length > 1) game.queue.push(game.queue.shift());
     saveQueue(); save();
     loadWord();
@@ -1354,9 +1478,10 @@
   $("c-hear").addEventListener("click", function(){
     if (!game) return;
     var w = game.current.word;
-    speak(w.split("").join(". ") + ". " + w.charAt(0) + w.slice(1).toLowerCase() + "!", 0.68);
+    speak(w.split("").join(". ") + ". " + w.charAt(0) + w.slice(1).toLowerCase() + "!", 0.75);
   });
   $("c-home").addEventListener("click", function(){
+    stopAllAudio();
     $("overlay").classList.remove("show");
     renderHome(); show("home");
   });
@@ -1370,6 +1495,7 @@
     toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
   }
   function openReset(){
+    stopAllAudio();
     $("reset-overlay").classList.add("show");
     $("reset-no").focus();
   }
@@ -1387,10 +1513,10 @@
     if (e.key === "Escape" && $("reset-overlay").classList.contains("show")) closeReset();
   });
   $("reset-yes").addEventListener("click", function(){
+    stopAllAudio();
     progress = { done3:[], done4:[], count3:0, count4:0, queue3:null, queue4:null };
     game = null;
     save();
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     $("overlay").classList.remove("show");
     closeReset();
     renderHome();
