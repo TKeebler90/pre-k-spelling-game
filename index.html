@@ -683,12 +683,17 @@
 
   /* ---------- picture style: emoji or real photos ---------- */
   var STYLE_KEY = "prek-spelling-picture-style";
-  var PHOTO_CACHE_KEY = "prek-spelling-photo-cache-v4";
+  var PHOTO_CACHE_KEY = "prek-spelling-photo-cache-v6";
   /* Drop every older photo cache: v3 and earlier could hold a statue photo
-     for KID, picked before the statue/artwork filters below existed. */
+     for KID, picked before the statue/artwork filters below existed, and
+     v4 could hold the bad picks from the Jan 2027 photo audit (a child in
+     a bath for BATH, artwork for PAW/DOE, the digit "2" for SIX, and ~50
+     photos a pre-K kid could not recognize as the clue). v5 could still
+     hold decorative-glyph picks for TWO/NINE/ZERO, pinned to emoji below. */
   try {
     ["prek-spelling-photo-cache", "prek-spelling-photo-cache-v2",
-     "prek-spelling-photo-cache-v3"].forEach(function(k){
+     "prek-spelling-photo-cache-v3", "prek-spelling-photo-cache-v4",
+     "prek-spelling-photo-cache-v5"].forEach(function(k){
       window.localStorage.removeItem(k);
     });
   } catch(e) {}
@@ -704,64 +709,85 @@
   }
   var photoRequests = {}; /* in-flight lookups, by word */
 
+  /* Words pinned to their emoji in photo mode, no search ever runs.
+     From the Jan 2027 visual audit of every word's photo pick: BATH
+     (Commons kept serving a child-in-the-bath photo — never acceptable),
+     all the number words — ONE/TWO/SIX/TEN and FOUR/FIVE/NINE/ZERO
+     (decorative glyphs, a wrong digit, a handwritten list — the digit
+     emoji is the clear clue), and SUN/DOT/STAR/VEST (no search reliably
+     returned a photo a pre-K kid would recognize; a clear emoji beats a
+     confusing photo). DOLL stays emoji too: doll photos are exactly what
+     the filter below rejects. */
+  var PHOTO_EMOJI_ONLY = {
+    BATH:true, ONE:true, TWO:true, SIX:true, TEN:true,
+    FOUR:true, FIVE:true, NINE:true, ZERO:true,
+    SUN:true, DOT:true, STAR:true, VEST:true, DOLL:true
+  };
+
   /* Descriptive searches for words whose plain name is ambiguous or abstract,
-     so the photo matches the emoji clue (BAT the animal, not the baseball bat). */
+     so the photo matches the emoji clue (BAT the animal, not the baseball bat).
+     Many of these were tightened after the Jan 2027 audit found the old
+     searches winning unrecognizable photos (DRUM a washing machine, HAND
+     with no hand, HAT a Ronald Reagan portrait); each tightened search
+     below was re-checked visually against its new top pick. */
   var PHOTO_QUERIES = {
-    ELK:"elk animal antlers", YAM:"purple yam tuber", JUG:"ceramic jug pitcher",
+    MAP:"map paper compass", POT:"stock pot", PIE:"apple pie", MOON:"moon close up", TREE:"apple tree",
+    BELL:"brass bell", DRUM:"drum kit", DOOR:"red door", BOOK:"bookshelf books", HAT:"party hat",
+    ELK:"elk animal antlers", YAM:"purple yam tuber", JUG:"water jug",
     BUD:"flower bud rose", RAM:"ram sheep horns", APE:"ape gorilla portrait",
-    DEW:"dew drops leaf morning", INK:"ink bottle fountain pen", ELM:"elm tree",
+    DEW:"morning dew leaf", INK:"ink bottle fountain pen", ELM:"elm tree",
     YAK:"yak animal", GNU:"wildebeest gnu savanna", EMU:"emu bird australia",
-    BEEF:"beef steak", FERN:"fern leaves forest", LAMP:"table lamp lit",
-    ORCA:"orca killer whale", CAVE:"cave entrance rocks", TRAM:"tram street city",
+    BEEF:"beef steak", FERN:"fern leaves forest", LAMP:"desk lamp",
+    ORCA:"orca breaching whale", CAVE:"limestone cave", TRAM:"tram city",
     KALE:"curly kale vegetable",
     CAT:"tabby cat kitten", DOG:"dog puppy", SUN:"sun sky sunshine", PIG:"pig farm",
     BUS:"school bus", EGG:"egg nest bird", BEE:"honey bee flower", COW:"cow pasture",
-    FOX:"red fox", ANT:"ant insect", HEN:"hen chicken", BAT:"fruit bat hanging",
-    CAR:"car road driving", CAP:"baseball cap", RAT:"rat animal",
-    PEN:"ballpoint pen", BAG:"shopping bag", PAN:"frying pan", JAR:"glass jar",
+    FOX:"red fox", ANT:"red ant", HEN:"hen close up", BAT:"fruit bat hanging",
+    CAR:"red sports car", CAP:"baseball cap", RAT:"rat animal",
+    PEN:"ballpoint pen", BAG:"tote bag", PAN:"cast iron skillet", JAR:"mason jar",
     LOG:"wood log", PEA:"peas pod", ICE:"ice cubes",
     EYE:"human eye close", EAR:"human ear", ARM:"flexing arm bicep", LEG:"legs jeans shoes",
     LIP:"mouth lips smile", WEB:"spider web dew", VAN:"camper van", JET:"jet airplane sky",
-    TEA:"cup of tea", AXE:"axe tool wood", SAW:"hand saw tool", BOW:"ribbon bow gift",
+    TEA:"cup of tea", AXE:"axe log stump", SAW:"hand saw tool", BOW:"ribbon bow gift",
     TIE:"necktie suit", CAN:"tin can", MUG:"coffee mug", TUB:"bathtub bathroom",
     PIN:"push pin board", SKI:"skis snow equipment", SEA:"sea ocean waves",
     FOG:"foggy morning field", MOM:"mother child smiling", DAD:"father daughter", BOY:"boys school uniform",
     MAN:"man smiling outdoors", KID:"happy children playing", ONE:"digit one", TWO:"digit two",
     SIX:"digit six", TEN:"digit ten", NET:"soccer net goal", 
-    FAN:"hand fan folding", PAW:"dog paw print", HAY:"hay bales field", FLY:"housefly insect",
+    FAN:"hand fan folding", PAW:"cat paw pads", HAY:"round hay bale", FLY:"housefly insect",
     SKY:"blue sky clouds", ELF:"christmas elf costume person", DOT:"red dot circle", CUP:"plastic cup drinking",
     CAB:"taxi cab street", HAM:"sliced ham plate", FRY:"french fries", GUM:"bubblegum chewing gum",
     BUN:"hamburger bun", JAM:"strawberry jam jar toast", 
-    CUB:"bear cub", PUP:"puppy dog", TOE:"toes foot", ROD:"fishing rod",
-    COD:"cod fish", ABC:"wooden alphabet blocks", ZOO:"zoo entrance sign animals", DOE:"doe deer",
+    CUB:"bear cub", PUP:"puppy dog", TOE:"toes foot", ROD:"fishing rod reel",
+    COD:"atlantic cod", ABC:"wooden alphabet blocks", ZOO:"zoo entrance sign animals", DOE:"female deer doe",
     EWE:"ewe sheep lamb", TAG:"price tag clothing", COP:"police officer",
-    FIN:"fish fin", JAY:"blue jay bird", SAX:"saxophone instrument", 
+    FIN:"whale tail fin", JAY:"blue jay bird", SAX:"saxophone instrument", 
     IVY:"ivy leaves wall", FIR:"fir tree forest",
     MEN:"two men smiling", VET:"veterinarian cat", WIG:"person colorful wig smiling", OAK:"oak tree",
-    MOP:"mop bucket cleaning", LID:"pot lid kitchen", 
-    FISH:"tropical fish aquarium", DUCK:"duck swimming water", BEAR:"brown bear", STAR:"star night sky",
-    BIRD:"colorful bird", BALL:"soccer ball", LAMB:"lamb sheep", PONY:"pony horse",
-    SEAL:"seal animal beach", DOVE:"white dove bird", CROW:"crow bird", BULL:"bull cattle",
-    WORM:"earthworm garden", CAKE:"birthday cake candles", MILK:"glass of milk", RICE:"bowl of rice",
-    CORN:"corn cob", BEAN:"beans bowl", KIWI:"kiwi fruit", SALT:"salt shaker",
-    LEAF:"green leaf tree", ROSE:"red rose flower", PALM:"palm tree beach", PINE:"pine tree forest",
-    RAIN:"rain drops puddle", SNOW:"snowman winter snow", FIRE:"campfire fire flames", ROCK:"rock stone nature",
-    HILL:"green hill countryside", CARD:"playing cards", KITE:"kite flying sky",
-    YOYO:"yo-yo toy", FLAG:"colorful flag waving", SIGN:"street sign", 
-    TENT:"camping tent outdoors", CITY:"city skyline buildings", TOWN:"small town street", ROAD:"country road",
+    MOP:"mop bucket cleaning", LID:"pot lid", 
+    FISH:"clownfish", DUCK:"mallard duck", BEAR:"brown bear", STAR:"star night sky",
+    BIRD:"colorful bird", BALL:"soccer ball", LAMB:"lamb sheep", PONY:"shetland pony",
+    SEAL:"seal animal beach", DOVE:"white dove bird", CROW:"carrion crow", BULL:"bull cattle",
+    WORM:"red earthworm", CAKE:"birthday cake candles", MILK:"milk bottle", RICE:"white rice bowl",
+    CORN:"corn cob", BEAN:"green beans", KIWI:"kiwi fruit", SALT:"salt shaker",
+    LEAF:"green leaf tree", ROSE:"red rose flower", PALM:"palm tree beach", PINE:"pine branch needles",
+    RAIN:"rain drops puddle", SNOW:"snowman winter snow", FIRE:"campfire fire flames", ROCK:"big rock boulder",
+    HILL:"rolling green hills", CARD:"playing card ace", KITE:"rainbow kite",
+    YOYO:"yo-yo toy", FLAG:"american flag waving", SIGN:"stop sign", 
+    TENT:"camping tent outdoors", CITY:"city skyline buildings", TOWN:"small town street", ROAD:"road aerial view",
     DOLL:"doll toy dress", RING:"gold ring jewelry", COAT:"woman winter coat",
-    VEST:"vest clothing", SOCK:"colorful socks", SHOE:"running shoe sneaker", BOOT:"rain boots puddle", MITT:"mittens snow hands",
-    WAND:"magic wand stars", HOOK:"fishing hook", NEST:"bird nest eggs", 
-    WALL:"brick wall", HAND:"child waving", FACE:"smiling girl face", NOSE:"human nose",
-    EYES:"woman eyes close-up", WING:"bird wing feathers", SLED:"sled snow winter", BIKE:"bicycle bike",
-    TAXI:"yellow taxi cab", SHIP:"large ship ocean", CART:"shopping cart store", KING:"king crown costume",
-    CHEF:"chef kitchen", WAVE:"ocean wave crashing", SOAP:"soap bubbles hands",
+    VEST:"vest clothing", SOCK:"colorful socks", SHOE:"running shoe sneaker", BOOT:"rain boots", MITT:"mittens snow hands",
+    WAND:"magic wand stars", HOOK:"coat hook", NEST:"bird nest eggs", 
+    WALL:"brick wall", HAND:"hands clapping", FACE:"smiling girl face", NOSE:"human nose",
+    EYES:"woman eyes close-up", WING:"bird wing feathers", SLED:"wooden toboggan", BIKE:"bicycle bike",
+    TAXI:"yellow taxi cab", SHIP:"sailing ship", CART:"shopping cart store", KING:"king crown costume",
+    CHEF:"chef kitchen", WAVE:"ocean wave crashing", SOAP:"bar of soap",
     COMB:"hair comb", LOCK:"padlock lock key", FOUR:"digit four", FIVE:"digit five",
-    NINE:"digit nine", ZERO:"digit zero", BULB:"light bulb glowing", PLUG:"electric plug socket",
-    COIN:"gold coins stack", GIFT:"gift box present", SOFA:"sofa couch living room", BABY:"baby clothes smiling",
+    NINE:"digit nine", ZERO:"digit zero", BULB:"light bulb glowing", PLUG:"power plug",
+    COIN:"gold coins stack", GIFT:"gift box ribbon", SOFA:"sofa couch living room", BABY:"baby clothes smiling",
     GIRL:"girl school uniform smiling", DINO:"dinosaur model", SOUP:"bowl of soup", 
-    BOWL:"ceramic bowl", VASE:"flower vase", SINK:"kitchen sink faucet",
-    BATH:"bathtub bathroom", FORK:"fork utensil", CRIB:"baby crib", GOWN:"woman red dress party",
+    BOWL:"ceramic bowl", VASE:"flower vase", SINK:"bathroom sink",
+    BATH:"bathtub bathroom", FORK:"fork utensil", CRIB:"baby bed crib", GOWN:"woman red dress party",
     MASK:"person wearing carnival mask", FOOT:"feet beach sand", SHOP:"shop store front", ROPE:"coiled rope",
     SEED:"seeds planting hands", PARK:"park grass trees path", SAND:"sand beach texture", WOOD:"wood planks grain",
     LAKE:"lake mountains reflection"
@@ -906,6 +932,7 @@
      tries again next time it comes up. */
   function fetchPhoto(item){
     var word = item.word;
+    if (PHOTO_EMOJI_ONLY[word]) return Promise.resolve(null); /* pinned emoji */
     if (photoCache[word] && photoCache[word].url &&
         /^https:\/\/(thumb|upload)\.wikimedia\.org\//.test(photoCache[word].url)) {
       return Promise.resolve(photoCache[word]);
